@@ -469,6 +469,8 @@ void ReadWide(uint32_t str_obj, char* buf, int cap, hud::Span* spans = nullptr, 
     int n = 0;
     uint32_t colour = 0;
     int span_start = -1;
+    // <FONT_96> is the game's icon face: in it '$' is the simoleon, which the Sims write as §
+    bool icon_font = false;
     for (uint32_t i = 0; i < len && n + 4 < cap; i++) {
         const uint32_t c = kernel::R16(text + i * 2u);
         if (c == '<') {
@@ -480,6 +482,7 @@ void ReadWide(uint32_t str_obj, char* buf, int cap, hud::Span* spans = nullptr, 
                 tag[t++] = char(tc < 0x80 ? tc : '?');
             }
             tag[t] = '\0';
+            if (std::strncmp(tag, "FONT_", 5) == 0) icon_font = std::strcmp(tag + 5, "96") == 0;
             if (std::strncmp(tag, "COLOR_", 6) != 0) continue;  // not a colour: drop the tag
             const uint32_t argb = uint32_t(std::strtoul(tag + 6, nullptr, 16));
             const uint32_t rgb = argb & 0xFFFFFFu;
@@ -497,7 +500,7 @@ void ReadWide(uint32_t str_obj, char* buf, int cap, hud::Span* spans = nullptr, 
             continue;
         }
         if (c == '\r') continue;
-        AppendUtf8(buf, n, cap, c);
+        AppendUtf8(buf, n, cap, icon_font && c == '$' ? 0xA7u : c);
     }
     if (spans && span_count && span_start >= 0 && *span_count < 16) {
         spans[*span_count].start = uint16_t(span_start);

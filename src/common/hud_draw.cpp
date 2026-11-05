@@ -478,8 +478,19 @@ void DrawChat(const Chat& c) {
         float tx = x + pad;
         int i = lines[l].first;
         while (i < lines[l].last) {
+            // '`' is not text: in the game's own icon font (<FONT_96>) it is the reputation star, and
+            // the dialogue only ever uses it so ("...gánate tu REPUTACIÓN `"); drawn as the HUD's star
+            if (c.body[i] == '`') {
+                Star(dl, ImVec2(tx + body_size * 0.45f, ty + body_size * 0.56f), body_size * 0.42f,
+                     Rgba(1.0f, 0.78f, 0.25f, 0.95f));
+                tx += body_size * 0.95f;
+                i++;
+                continue;
+            }
             uint32_t colour = 0;
             int end = lines[l].last;
+            if (const char* tick = static_cast<const char*>(std::memchr(c.body + i, '`', size_t(end - i))))
+                end = int(tick - c.body);
             for (int sp = 0; sp < c.span_count; sp++) {
                 const int s0 = c.spans[sp].start, s1 = s0 + c.spans[sp].length;
                 if (i >= s0 && i < s1) {

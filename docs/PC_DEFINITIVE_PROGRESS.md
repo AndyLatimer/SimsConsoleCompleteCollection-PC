@@ -99,8 +99,13 @@ También quedan objetivos, trabajos, minijuegos, vídeos `_sp` y textos largos q
 - **Necesidad crítica** (< 20 %): el contorno de la barra parpadea en rojo una vez por segundo.
   Implementado, pero no se ha visto todavía en pantalla.
 - **Tarjeta de diálogo**: nombre con mayúscula inicial ("will" pasa a "Will"), ancho ajustado al
-  texto y etiqueta de continuar del juego (`[D+0x0C]`) con el botón Ⓐ. Implementada, pero no
-  verificada en pantalla todavía.
+  texto y etiqueta de continuar del juego (`[D+0x0C]`) con el botón Ⓐ. **Probada** en dos diálogos
+  reales ("Relaciónate con otros Urbz para conseguir RESPETO y gánate tu REPUTACIÓN", "¡Pilla un CURRO
+  para ganar $ !"): ancho ajustado, texto nítido y colores del juego. Los dos diálogos vistos no tenían
+  nombre de hablante ni etiqueta de continuar, así que esas dos partes siguen sin verse.
+- **Iconos de la fuente del juego** dentro del texto: en `<FONT_96>`, "`" es la estrella de reputación
+  (los 106 usos que hay en el disco son así), y ahora se dibuja como la estrella del HUD; "$" es el
+  simoleón y se escribe como "§". Las dos cosas están compiladas, pero sin ver todavía en pantalla.
 
 ## Investigación
 
