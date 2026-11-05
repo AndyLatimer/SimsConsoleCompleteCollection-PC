@@ -64,14 +64,31 @@ Verificado ejecutando `Urbz.exe` (2026-11-05):
   empezar una nueva partida?" con "Nueva partida / Cargar partida / Cancelar". Tildes y "¿" correctos.
 - `language = "english"`: log `console 1 -> game 0`, logotipo "The Urbz" como el original.
 
-Pendiente de verificar: creación del Urb, diálogos y objetivos en partida, minijuegos, guardado en
-castellano, vídeos `_sp` y textos largos que puedan desbordar.
+Verificado también (2026-11-05, partida nueva en castellano):
+- Pantalla "Creación del jugador 1" y su teclado (Mayús, Espacio, Más..., Intro), "¿Listo para entrar
+  en la ciudad con este Urb?".
+- Escena inicial con diálogos: "Éste es mi amigo Darius. ¡Tiene la mejor REP de la ciudad!".
+- Créditos de arranque: "Todos los derechos reservados"; cartel de lugar "Av. 98, 3ª pl.".
+
+Pendiente: en una captura reducida "¡Así se hace!" parecía mostrar "Asi". El disco sí tiene "Así", así
+que hay que ampliar un diálogo con "í" para descartar que la fuente del HUD moderno pierda la tilde.
+También quedan objetivos, trabajos, minijuegos, vídeos `_sp` y textos largos que puedan desbordar.
+El reloj del HUD moderno ("7:08 am") es texto del host y sigue en formato inglés.
+
+### 3. Guardar y cargar - **Probado** (un ciclo)
+
+- El usuario guardó una partida en castellano desde el juego. Se escribió en
+  `hdd/E/UDATA/45410060/0072006213C8/` (`SaveGame` 876.568 bytes, `Config`, `SaveMeta.xbx`), una ruta
+  relativa al exe, así que la carpeta se puede mover.
+- Se cerró el proceso, se relanzó `Urbz.exe` y la partida apareció en "Selecciona el Urb: Chris
+  Urbie"; al elegirla, el juego cargó en la ciudad con hora, necesidades y lugar.
+- Pendiente: varios perfiles, carga tras progreso largo (trabajos, relaciones, inventario), archivo
+  dañado, guardar/cargar varias veces en una sesión.
 
 ## Investigación
 
 - **Idioma:** resuelto (ver punto 2). El XBE PAL no hace falta para jugar; solo sirvió de referencia.
-- **Guardado:** las partidas van a `hdd\` junto al exe (ruta relativa: portable). upstream solo ha
-  probado cargar la partida del autor; guardar/cargar/reabrir sigue sin verificar en este fork.
+- **Guardado:** ver punto 3.
 - **Audio/vídeo:** según `docs/gap-analysis.md` faltan efectos DSP, filtros y envolventes en DirectSound;
   XMV se ejecuta como código recompilado.
 - **Rendimiento:** upstream mide 60 fps en distritos a todas las distancias de cámara, 183-278 fps sin
