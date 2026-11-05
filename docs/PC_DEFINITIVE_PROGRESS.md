@@ -117,7 +117,7 @@ También quedan objetivos, trabajos, minijuegos, vídeos `_sp` y textos largos q
   ESTILO!" también se ve bien. Siguen sin verse en pantalla B, L, R, los botones sin identificar y la
   etiqueta de continuar.
 
-### 5. Mando (DualSense y otros) - **En desarrollo**: compilado; sin probar con un mando real
+### 5. Mando (DualSense y otros) - **Probado** con un DualSense por USB (ajustes finos sin probar)
 
 La entrada ya pasaba por SDL3 3.4.16 con HIDAPI (DualSense y DualShock 4 nativos, sin DS4Windows) y
 WGI (mandos Xbox). Ningún log de las sesiones de prueba registra un mando: se ha jugado con teclado.
@@ -133,9 +133,21 @@ duplicar un DualSense si alguno de esos programas está abierto.
 - Panel F1, sección "Controller / Mando": mandos conectados por puerto y los cinco ajustes, que se
   aplican al momento.
 
-Verificado: los cinco valores se cargan de `settings.toml` (log de arranque) y la sección del panel los
-muestra. Pendiente con un DualSense por USB: detección, conexión y desconexión en caliente, barra de
-luz, sticks y zona muerta, gatillos, Start/Options, Back/Create/panel táctil, vibración.
+- Panel F1, "Test": prueba en vivo del primer mando (sticks dibujados y botones que se iluminan con
+  los nombres de PlayStation o Xbox según el mando), presión de L2/R2 y un botón "Test vibration" que
+  vibra medio segundo por la misma vía que el juego. Con el panel abierto el juego recibe el mando en
+  reposo, igual que ya pasaba con el teclado.
+
+Verificado (2026-11-05):
+- Windows ve el DualSense por USB una sola vez, sin el duplicado de ViGEm. El log registra
+  `controller 1 plugged in: DualSense Wireless Controller` y el panel lo muestra en el puerto 1.
+- El usuario ha jugado con el DualSense por USB y dice que va bastante bien.
+- El test del panel muestra los nombres de PlayStation y los sticks centrados en reposo.
+- Los cinco ajustes se cargan de `settings.toml` (log de arranque).
+
+Pendiente: confirmar la barra de luz naranja y la vibración (ni el juego ni el test la registran en el
+log), la conexión y desconexión en caliente, el efecto real de la zona muerta y las sensibilidades,
+Bluetooth, y otros mandos (Xbox, DualShock 4).
 
 ## Investigación
 
