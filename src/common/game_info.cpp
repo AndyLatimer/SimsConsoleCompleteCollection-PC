@@ -172,6 +172,12 @@ void WindowUp(void*) {
 // reported.
 void PadHook(int port, input::Pad& pad) {
     pad::Apply(port, pad);  // the controller's own sticks first: dead zone and sensitivity
+    // the F1 panel owns the controller as it owns the keyboard: its live test reads the pad, the game
+    // sees it at rest
+    if (pad.connected && overlay::SettingsOpen()) {
+        pad = input::Pad{};
+        pad.connected = true;
+    }
     AutostartPad(port, pad);
     kbm::Apply(port, pad);
     cheats::Pad(port, pad);

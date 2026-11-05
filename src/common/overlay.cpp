@@ -550,6 +550,85 @@ void PercentSlider(const char* id, uint32_t& value, int lo, int hi) {
     if (ImGui::SliderInt(id, &v, lo, hi, "%d %%", ImGuiSliderFlags_AlwaysClamp)) value = uint32_t(v);
 }
 
+// The live controller test: what the game is being handed from the first connected pad, after the
+// dead zone and the sensitivity, drawn as the two sticks and the buttons lit while held. The names
+// follow the pad: Cross, Circle, Square, Triangle on a PlayStation pad, A, B, X, Y elsewhere.
+float g_test_rumble = 0.0f;  // seconds the test vibration still runs
+int g_test_port = -1;
+
+void StickView(ImDrawList* dl, ImVec2 c, float r, int16_t x, int16_t y, ImU32 ring, ImU32 dot) {
+    dl->AddCircleFilled(c, r, IM_COL32(0, 0, 0, 90), 32);
+    dl->AddCircle(c, r, ring, 32, 1.5f);
+    dl->AddLine(ImVec2(c.x - r, c.y), ImVec2(c.x + r, c.y), IM_COL32(255, 255, 255, 30));
+    dl->AddLine(ImVec2(c.x, c.y - r), ImVec2(c.x, c.y + r), IM_COL32(255, 255, 255, 30));
+    // the pad's y is up, the screen's down
+    const ImVec2 p(c.x + float(x) / 32767.0f * r, c.y - float(y) / 32767.0f * r);
+    dl->AddCircleFilled(p, r * 0.16f, dot, 16);
+}
+
+void DrawPadTest() {
+    int port = -1;
+    for (int i = 0; i < 4 && port < 0; i++)
+        if (input::Name(i)[0]) port = i;
+
+    Row("Test");
+    if (port < 0) {
+        ImGui::TextDisabled("Connect a controller to test it here.");
+    } else {
+        const pad::Snapshot s = pad::Last(port);
+        const char* name = input::Name(port);
+        const bool ps = std::strstr(name, "DualSense") || std::strstr(name, "DualShock") ||
+                        std::strstr(name, "PS4") || std::strstr(name, "PS5");
+        ImDrawList* dl = ImGui::GetWindowDrawList();
+        const float r = ImGui::GetFontSize() * 2.2f;
+        const ImVec2 at = ImGui::GetCursorScreenPos();
+        const ImU32 ring = IM_COL32(255, 255, 255, 120), on = IM_COL32(255, 160, 50, 255);
+        StickView(dl, ImVec2(at.x + r, at.y + r), r, s.lx, s.ly, ring, (s.buttons & 0x40) ? on : IM_COL32(230, 230, 230, 255));
+        StickView(dl, ImVec2(at.x + r * 3.4f, at.y + r), r, s.rx, s.ry, ring, (s.buttons & 0x80) ? on : IM_COL32(230, 230, 230, 255));
+        ImGui::Dummy(ImVec2(r * 4.6f, r * 2.0f + 4.0f));
+        ImGui::SameLine();
+        ImGui::BeginGroup();
+        struct Lit {
+            const char* label;
+            bool down;
+        };
+        const Lit lits[] = {
+            {ps ? "Cross" : "A", s.analog[0] != 0},     {ps ? "Circle" : "B", s.analog[1] != 0},
+            {ps ? "Square" : "X", s.analog[2] != 0},    {ps ? "Triangle" : "Y", s.analog[3] != 0},
+            {ps ? "L1" : "LB", s.analog[5] != 0},       {ps ? "R1" : "RB", s.analog[4] != 0},
+            {ps ? "L2" : "LT", s.analog[6] > 30},       {ps ? "R2" : "RT", s.analog[7] > 30},
+            {ps ? "Options" : "Start", (s.buttons & 0x10) != 0},
+            {ps ? "Create/Touchpad" : "Back", (s.buttons & 0x20) != 0},
+            {ps ? "L3" : "LS", (s.buttons & 0x40) != 0}, {ps ? "R3" : "RS", (s.buttons & 0x80) != 0},
+            {"Up", (s.buttons & 0x01) != 0},            {"Down", (s.buttons & 0x02) != 0},
+            {"Left", (s.buttons & 0x04) != 0},          {"Right", (s.buttons & 0x08) != 0},
+        };
+        int col = 0;
+        for (const Lit& l : lits) {
+            if (col) ImGui::SameLine();
+            if (l.down) ImGui::TextColored(ImVec4(1.0f, 0.63f, 0.2f, 1.0f), "%s", l.label);
+            else ImGui::TextDisabled("%s", l.label);
+            col = (col + 1) % 4;
+        }
+        ImGui::Text("L2 %3d  R2 %3d", s.analog[6], s.analog[7]);
+        ImGui::EndGroup();
+
+        // a half-second buzz through the same path the game's rumble takes, so the settings above apply
+        if (ImGui::Button(g_test_rumble > 0.0f ? "Vibrating..." : "Test vibration") && g_test_rumble <= 0.0f) {
+            uint16_t lo = 0xA000, hi = 0xA000;
+            g_test_port = port;
+            input::Rumble(port, lo, hi);
+            g_test_rumble = 0.5f;
+        }
+    }
+    if (g_test_rumble > 0.0f) {
+        g_test_rumble -= ImGui::GetIO().DeltaTime;
+        if (g_test_rumble <= 0.0f && g_test_port >= 0) input::Rumble(g_test_port, 0, 0);
+    }
+    Note("Move the sticks and press the buttons: what lights up is what the game receives. The PS "
+         "button and the touchpad's surface are not used.");
+}
+
 void DrawController() {
     Row("Connected");
     int shown = 0;
@@ -580,6 +659,8 @@ void DrawController() {
     Row("Vibration strength");
     PercentSlider("##rumblestrength", pad::g_rumble_strength, 10, 100);
     ImGui::EndDisabled();
+
+    DrawPadTest();
 }
 
 // The game's own console cheats (common/cheats.h). Each one is entered the way its pad code is, so

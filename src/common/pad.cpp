@@ -4,6 +4,8 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstring>
+#include <mutex>
 
 #include "core/input.h"
 
@@ -16,6 +18,9 @@ bool g_rumble = true;
 uint32_t g_rumble_strength = 100;
 
 namespace {
+
+std::mutex g_last_lock;
+Snapshot g_last[4];
 
 // A radial dead zone and a gain on one stick. Inside the dead zone the stick is centred; past it the
 // travel left is stretched back over the full range, so the dead zone never costs top speed; the
@@ -37,11 +42,36 @@ void Stick(int16_t& x, int16_t& y, float dead, float gain) {
 
 }  // namespace
 
-void Apply(int, input::Pad& p) {
-    if (!p.connected) return;
+void Remember(int port, const input::Pad& p);
+
+void Apply(int port, input::Pad& p) {
+    if (!p.connected) {
+        Remember(port, p);
+        return;
+    }
     const float dead = float(std::min(g_deadzone, 40u)) / 100.0f;
     Stick(p.lx, p.ly, dead, float(std::clamp(g_move, 50u, 150u)) / 100.0f);
     Stick(p.rx, p.ry, dead, float(std::clamp(g_camera, 50u, 200u)) / 100.0f);
+    Remember(port, p);
+}
+
+void Remember(int port, const input::Pad& p) {
+    if (port < 0 || port >= 4) return;
+    std::lock_guard lock(g_last_lock);
+    Snapshot& s = g_last[port];
+    s.connected = p.connected;
+    s.buttons = p.buttons;
+    std::memcpy(s.analog, p.analog, sizeof s.analog);
+    s.lx = p.lx;
+    s.ly = p.ly;
+    s.rx = p.rx;
+    s.ry = p.ry;
+}
+
+Snapshot Last(int port) {
+    if (port < 0 || port >= 4) return {};
+    std::lock_guard lock(g_last_lock);
+    return g_last[port];
 }
 
 void Rumble(int, uint16_t& left, uint16_t& right) {

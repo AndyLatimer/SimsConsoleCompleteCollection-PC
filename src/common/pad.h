@@ -25,4 +25,14 @@ void Rumble(int port, uint16_t& left, uint16_t& right);
 // the window is up and SDL is running: the light bar colour
 void Init();
 
+// what the game was last handed from a controller on that port, after the tuning and before the
+// keyboard: the F1 panel's live controller test
+struct Snapshot {
+    bool connected = false;
+    uint16_t buttons = 0;
+    uint8_t analog[8] = {};
+    int16_t lx = 0, ly = 0, rx = 0, ry = 0;
+};
+Snapshot Last(int port);
+
 }  // namespace pad
