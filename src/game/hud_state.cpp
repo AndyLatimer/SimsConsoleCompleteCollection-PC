@@ -322,12 +322,15 @@ struct Hidden {
 
 // hud0's own status children: exactly what the HUD symbol (character 162 of tsc3_ingame.apt) places
 // on its third frame. The reputation meter, mood face and clock (mc_rep, mc_mood, mc_clockText, ...)
-// live inside mc_meters and mc_meters_job and go with them - outside a job shift. During a shift
-// (JobMode) none of them is hidden: the job HUD is the game's. mc_actionProto, the pie
+// live inside mc_meters and go with it - outside a job shift. During a shift (JobMode) none of them is
+// hidden: the job HUD is the game's. mc_meters_job is never hidden: a clip without its live bit drops
+// the code queued on it, so hidden it never plays its "show" when a shift starts, its frame never
+// moves and JobMode never sees the shift (seen 2026-11-05). Outside a shift it idles on an empty
+// frame and draws nothing. mc_actionProto, the pie
 // menu and queue the script adds beside them, stays: it is interaction, not status.
 const char* const kStatusClips[] = {
-    "mc_meters",    "mc_meters_job", "mc_meterbar0", "mc_meterbar1",      "mc_meterbar2",
-    "mc_meterbar3", "mc_meterbar4",  "mc_simoleons", "mc_meterClockPoll", "mc_ringtone",
+    "mc_meters",    "mc_meterbar0", "mc_meterbar1", "mc_meterbar2",      "mc_meterbar3",
+    "mc_meterbar4", "mc_simoleons", "mc_meterClockPoll", "mc_ringtone",
 };
 
 bool StatusClip(const char* name) {
@@ -386,6 +389,21 @@ uint32_t Frame(uint32_t obj) { return GuestPtr(obj, 8) ? kernel::R32(obj + 0x4u)
 // corners are not drawn; the modern dialogue card stays.
 bool JobMode(uint32_t hud) {
     const uint32_t job = Child(hud, "mc_meters_job"), normal = Child(hud, "mc_meters");
+    // HUD_jobLevel ([H+0xCE], what the getter sub_1416C0 hands the movie) went 0 -> 1 the moment a
+    // shift's transition began and back to 0 when it ended, about a second before mc_meters_job moves:
+    // the earlier signal, so the meter bars are given back before the game re-skins them for the job
+    const uint32_t h = LiveHudData();
+    const uint32_t level = h ? uint32_t(kernel::R16(h + 0xCEu)) : 0u;
+    {
+        static uint32_t last = ~0u;  // title thread only
+        const uint32_t key = Frame(normal) << 20 | Frame(job) << 8 | (level & 0xFFu);
+        if (key != last) {
+            last = key;
+            LOG_FIRST(400, "hud: meters frame mc_meters %u mc_meters_job %u, HUD_jobLevel %u, HUD_state %u",
+                      Frame(normal), Frame(job), level, h ? R8(h + 0xE6u) : 255u);
+        }
+    }
+    if (level != 0) return true;
     // 14 is where mc_meters_job idles; right after the HUD is built mc_meters starts below it (9),
     // which without this would read as a shift for the half second of the "show"
     return job && normal && Frame(job) > kJobIdleFrame && Frame(job) > Frame(normal);
