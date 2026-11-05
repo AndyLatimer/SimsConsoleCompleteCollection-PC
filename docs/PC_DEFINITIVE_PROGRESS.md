@@ -105,7 +105,14 @@ También quedan objetivos, trabajos, minijuegos, vídeos `_sp` y textos largos q
   nombre de hablante ni etiqueta de continuar, así que esas dos partes siguen sin verse.
 - **Iconos de la fuente del juego** dentro del texto: en `<FONT_96>`, "`" es la estrella de reputación
   (los 106 usos que hay en el disco son así), y ahora se dibuja como la estrella del HUD; "$" es el
-  simoleón y se escribe como "§". Las dos cosas están compiladas, pero sin ver todavía en pantalla.
+  simoleón y se escribe como "§". **Probado**: 15 capturas automáticas de diálogos reales muestran
+  "REPUTACIÓN ★", "ganar § !", "¡Así se hace!" con tilde y los nombres "Will" y "Darius".
+- **Botones del mando** (`<BUTTON_xx>`, más de 3.000 usos en el disco): antes se descartaban y dejaban
+  un hueco ("Presiona   para empezar"). Ahora se dibujan como un botón: 00 Ⓐ verde, 01 Ⓑ roja,
+  02 stick izquierdo (L), 04 stick derecho (R). Los cuatro se han deducido de las frases en inglés del
+  disco. El resto (03, 05, 06, 09...) aparece como una ficha neutra hasta identificarlos.
+  "_" es el espacio no separable del juego ("CAPACIDAD_SOCIAL", "This_is_your_XAM") y se muestra como
+  espacio. Compilado, pero sin ver en pantalla.
 
 ## Investigación
 

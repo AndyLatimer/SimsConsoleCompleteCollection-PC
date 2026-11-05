@@ -472,7 +472,7 @@ void ReadWide(uint32_t str_obj, char* buf, int cap, hud::Span* spans = nullptr, 
     // <FONT_96> is the game's icon face: in it '$' is the simoleon, which the Sims write as §
     bool icon_font = false;
     for (uint32_t i = 0; i < len && n + 4 < cap; i++) {
-        const uint32_t c = kernel::R16(text + i * 2u);
+        uint32_t c = kernel::R16(text + i * 2u);
         if (c == '<') {
             char tag[32];
             uint32_t t = 0;
@@ -483,6 +483,13 @@ void ReadWide(uint32_t str_obj, char* buf, int cap, hud::Span* spans = nullptr, 
             }
             tag[t] = '\0';
             if (std::strncmp(tag, "FONT_", 5) == 0) icon_font = std::strcmp(tag + 5, "96") == 0;
+            // a pad button the game draws as an icon: passed on as a private-use character
+            // U+E000 + its number, which hud_draw.cpp draws as the button
+            if (std::strncmp(tag, "BUTTON_", 7) == 0) {
+                const uint32_t id = uint32_t(std::strtoul(tag + 7, nullptr, 16));
+                if (id < 0x40u) AppendUtf8(buf, n, cap, 0xE000u + id);
+                continue;
+            }
             if (std::strncmp(tag, "COLOR_", 6) != 0) continue;  // not a colour: drop the tag
             const uint32_t argb = uint32_t(std::strtoul(tag + 6, nullptr, 16));
             const uint32_t rgb = argb & 0xFFFFFFu;
@@ -500,6 +507,8 @@ void ReadWide(uint32_t str_obj, char* buf, int cap, hud::Span* spans = nullptr, 
             continue;
         }
         if (c == '\r') continue;
+        // '_' is the game's non-breaking space ("CAPACIDAD_SOCIAL", "This_is_your_XAM")
+        if (c == '_') c = 0xA0u;
         AppendUtf8(buf, n, cap, icon_font && c == '$' ? 0xA7u : c);
     }
     if (spans && span_count && span_start >= 0 && *span_count < 16) {

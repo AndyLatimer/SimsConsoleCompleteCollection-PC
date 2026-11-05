@@ -229,6 +229,41 @@ void MoodDial(ImDrawList* dl, ImVec2 c, float r, float mood, float t) {
                            ImVec2(c.x + r * 0.38f, c.y + r * 0.22f), col, t * 1.6f);
 }
 
+// A pad button named by the game's <BUTTON_xx> tag, as a round face with its letter. The numbers
+// read from the English prompts on the disc: 00 "Press # to start" is A, 01 "Press # to take a
+// break" is B, 02 "Move # to highlight objects" the left stick, 04 "Move # to look around the
+// world" the right stick. The rest are not pinned down yet and get a plain neutral face rather than
+// a guessed letter.
+void PadButton(ImDrawList* dl, ImFont* font, ImVec2 c, float r, uint32_t id) {
+    struct Face {
+        const char* label;
+        ImU32 fill;
+        bool stick;
+    };
+    Face f{"", Rgba(0.45f, 0.47f, 0.52f, 1.0f), false};
+    switch (id) {
+        case 0x00: f = {"A", Rgba(0.30f, 0.68f, 0.20f, 1.0f), false}; break;
+        case 0x01: f = {"B", Rgba(0.80f, 0.18f, 0.16f, 1.0f), false}; break;
+        case 0x02: f = {"L", Rgba(0.22f, 0.24f, 0.28f, 1.0f), true}; break;
+        case 0x04: f = {"R", Rgba(0.22f, 0.24f, 0.28f, 1.0f), true}; break;
+        default: break;
+    }
+    dl->AddCircleFilled(c, r, f.fill, 24);
+    dl->AddCircle(c, r, Rgba(1, 1, 1, 0.55f), 24, std::max(1.0f, r * 0.10f));
+    if (f.stick) dl->AddCircle(c, r * 0.68f, Rgba(1, 1, 1, 0.35f), 24, std::max(1.0f, r * 0.08f));
+    if (f.label[0]) {
+        const float size = r * 1.35f;
+        const ImVec2 ts = TextSize(font, size, f.label);
+        dl->AddText(font, size, ImVec2(c.x - ts.x * 0.5f, c.y - ts.y * 0.5f), Rgba(1, 1, 1, 1), f.label);
+    }
+}
+
+// U+E000 + n, three bytes in UTF-8: how hud_state.cpp passes a <BUTTON_n> on; -1 when p is not one
+int ButtonAt(const char* p) {
+    const auto* u = reinterpret_cast<const unsigned char*>(p);
+    return u[0] == 0xEE && u[1] == 0x80 && (u[2] & 0xC0) == 0x80 ? int(u[2] & 0x3F) : -1;
+}
+
 // a small analogue clock face, hands at the time it shows
 void IconClock(ImDrawList* dl, ImVec2 c, float r, int hour, int minute, ImU32 col, float t) {
     dl->AddCircle(c, r, col, 32, t);
@@ -487,10 +522,21 @@ void DrawChat(const Chat& c) {
                 i++;
                 continue;
             }
+            if (const int button = ButtonAt(c.body + i); button >= 0) {
+                PadButton(dl, font, ImVec2(tx + body_size * 0.5f, ty + body_size * 0.56f), body_size * 0.44f,
+                          uint32_t(button));
+                tx += body_size * 1.0f;
+                i += 3;
+                continue;
+            }
             uint32_t colour = 0;
             int end = lines[l].last;
-            if (const char* tick = static_cast<const char*>(std::memchr(c.body + i, '`', size_t(end - i))))
-                end = int(tick - c.body);
+            // a run of text stops at the next icon
+            for (int j = i; j < end; j++)
+                if (c.body[j] == '`' || ButtonAt(c.body + j) >= 0) {
+                    end = j;
+                    break;
+                }
             for (int sp = 0; sp < c.span_count; sp++) {
                 const int s0 = c.spans[sp].start, s1 = s0 + c.spans[sp].length;
                 if (i >= s0 && i < s1) {
