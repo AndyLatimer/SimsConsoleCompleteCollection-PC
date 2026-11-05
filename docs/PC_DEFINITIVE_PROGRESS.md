@@ -117,6 +117,26 @@ También quedan objetivos, trabajos, minijuegos, vídeos `_sp` y textos largos q
   ESTILO!" también se ve bien. Siguen sin verse en pantalla B, L, R, los botones sin identificar y la
   etiqueta de continuar.
 
+### 5. Mando (DualSense y otros) - **En desarrollo**: compilado; sin probar con un mando real
+
+La entrada ya pasaba por SDL3 3.4.16 con HIDAPI (DualSense y DualShock 4 nativos, sin DS4Windows) y
+WGI (mandos Xbox). Ningún log de las sesiones de prueba registra un mando: se ha jugado con teclado.
+En este PC Windows ve un mando Xbox por Bluetooth y el bus virtual ViGEm (DS4Windows/Steam), que puede
+duplicar un DualSense si alguno de esos programas está abierto.
+
+- SDK `core/input`: `input::Name(port)` (nombre del mando para la interfaz), `input::SetLight` (barra
+  de luz de DualSense/DS4 en naranja Urbz, también al reconectar) y el clic del panel táctil como Back.
+- `src/common/pad.{h,cpp}`: zona muerta radial (0-40 %, se reescala para no perder velocidad máxima),
+  sensibilidad de movimiento (50-150 %) y de cámara (50-200 %), vibración sí/no e intensidad
+  (10-100 %). Los valores por defecto (0 %, 100 %, 100 %, sí, 100 %) dejan la entrada idéntica a la
+  original. Se guardan en `settings.toml` (`pad_*`).
+- Panel F1, sección "Controller / Mando": mandos conectados por puerto y los cinco ajustes, que se
+  aplican al momento.
+
+Verificado: los cinco valores se cargan de `settings.toml` (log de arranque) y la sección del panel los
+muestra. Pendiente con un DualSense por USB: detección, conexión y desconexión en caliente, barra de
+luz, sticks y zona muerta, gatillos, Start/Options, Back/Create/panel táctil, vibración.
+
 ## Investigación
 
 - **Idioma:** resuelto (ver punto 2). El XBE PAL no hace falta para jugar; solo sirvió de referencia.
@@ -126,8 +146,7 @@ También quedan objetivos, trabajos, minijuegos, vídeos `_sp` y textos largos q
 - **Rendimiento:** upstream mide 60 fps en distritos a todas las distancias de cámara, 183-278 fps sin
   límite, y paso de simulación por tiempo real (`src/game/hooks.cpp`). Límites ya disponibles en F1:
   30/60/72/120/144/165/240/sin límite; 60 por defecto.
-- **Mando:** SDL3 ya gestiona DualSense, DualShock 4 y mandos Xbox; zona muerta, sensibilidad y
-  vibración configurables aún no comprobados.
+- **Mando:** ver punto 5.
 
 ## Pendiente (orden)
 

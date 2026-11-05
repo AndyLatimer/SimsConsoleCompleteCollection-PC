@@ -6,6 +6,8 @@
 
 #include "common/cheats.h"
 #include "common/hud.h"
+#include "common/pad.h"
+#include "core/input.h"
 
 #include <algorithm>
 #include <atomic>
@@ -541,6 +543,45 @@ void DrawQuality() {
     Note("Forced only where the game already filters across mip levels.");
 }
 
+// The controller rows. Like the HUD switch they write the live values (common/pad.h), so a change is
+// felt on the next poll; Save writes them to settings.toml through kGame.options.
+void PercentSlider(const char* id, uint32_t& value, int lo, int hi) {
+    int v = std::clamp(int(value), lo, hi);
+    if (ImGui::SliderInt(id, &v, lo, hi, "%d %%", ImGuiSliderFlags_AlwaysClamp)) value = uint32_t(v);
+}
+
+void DrawController() {
+    Row("Connected");
+    int shown = 0;
+    for (int port = 0; port < 4; port++) {
+        const char* name = input::Name(port);
+        if (!name || !name[0]) continue;
+        ImGui::Text("%d. %s", port + 1, name);
+        shown++;
+    }
+    if (!shown) ImGui::TextDisabled("No controller detected. Plug one in by USB or pair it by Bluetooth.");
+    Note("PlayStation pads: the touchpad click is Back, as the Create/Share button is.");
+
+    Row("Dead zone");
+    PercentSlider("##deadzone", pad::g_deadzone, 0, 40);
+    Note("Raise it if the Urb or the camera drifts with the sticks left alone. 0 % leaves the sticks as "
+         "the console read them; the game keeps its own dead zone on top.");
+
+    Row("Move sensitivity");
+    PercentSlider("##move", pad::g_move, 50, 150);
+    Row("Camera sensitivity");
+    PercentSlider("##camera", pad::g_camera, 50, 200);
+    Note("100 % is the original response. Above it a smaller push reaches full speed; below it the full "
+         "push is slower.");
+
+    Row("Vibration");
+    ImGui::Checkbox("##rumble", &pad::g_rumble);
+    ImGui::BeginDisabled(!pad::g_rumble);
+    Row("Vibration strength");
+    PercentSlider("##rumblestrength", pad::g_rumble_strength, 10, 100);
+    ImGui::EndDisabled();
+}
+
 // The game's own console cheats (common/cheats.h). Each one is entered the way its pad code is, so
 // a checkbox is the game's own state of that code and what follows is the game's: the cheat gnome
 // appears, and its menu offers every other code that is on.
@@ -626,6 +667,11 @@ void DrawSettings() {
                    "Guarda y reinicia el juego: lee el idioma de la consola solo al arrancar."
                  : "The console language the game is told. A disc without that language falls back the way "
                    "a console set to it did.");
+        ImGui::EndTable();
+    }
+    ImGui::SeparatorText("Controller / Mando");
+    if (BeginRows("##pad_rows", label_width)) {
+        DrawController();
         ImGui::EndTable();
     }
     ImGui::SeparatorText("HUD");

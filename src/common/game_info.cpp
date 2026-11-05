@@ -12,6 +12,7 @@
 #include "common/hud.h"
 #include "common/input_kbm.h"
 #include "common/overlay.h"
+#include "common/pad.h"
 #include "core/input.h"
 #include "core/log.h"
 #include <cstdio>
@@ -161,12 +162,16 @@ void InitSettings() {
 }
 
 // the ImGui context is up and its font atlas not yet built: the HUD's and the panel's faces go in now
-void WindowUp(void*) { hud::LoadFonts(); }
+void WindowUp(void*) {
+    hud::LoadFonts();
+    pad::Init();
+}
 
 // every polled pad: the scripted self-test first, then the keyboard and mouse (input_kbm.cpp), then
 // the team photo cheat's presses (cheats.cpp). All of them only ever add to what a real controller
 // reported.
 void PadHook(int port, input::Pad& pad) {
+    pad::Apply(port, pad);  // the controller's own sticks first: dead zone and sensitivity
     AutostartPad(port, pad);
     kbm::Apply(port, pad);
     cheats::Pad(port, pad);
@@ -185,7 +190,12 @@ const app::GameInfo app::kGame = {
     .missing = L"Put the game in the assets folder: its disc image (.iso), or default.xbe with its DATA and movies folders beside it.",
     .images = {{"default.xbe", "Urbz"}},     // each recompiled xbe and its exe, for title launches
     // game settings kept in the settings file; the HUD one defaults on (hud.cpp)
-    .options = {{"modern_hud", &hud::g_enabled, nullptr}},
+    .options = {{"modern_hud", &hud::g_enabled, nullptr},
+                {"pad_deadzone", nullptr, &pad::g_deadzone},
+                {"pad_move_sensitivity", nullptr, &pad::g_move},
+                {"pad_camera_sensitivity", nullptr, &pad::g_camera},
+                {"pad_rumble", &pad::g_rumble, nullptr},
+                {"pad_rumble_strength", nullptr, &pad::g_rumble_strength}},
     .load = &LoadSettings,                   // reads more from the settings file's toml::table
     .save = nullptr,                         // writes more into it
     .init = &InitSettings,                   // after the settings load, before the window and boot
@@ -198,7 +208,7 @@ const app::GameInfo app::kGame = {
 #endif
     .ui = &overlay::Draw,                    // ImGui drawing each frame: F1 settings, F2 performance
     .pad = &PadHook,                         // keyboard and mouse as port 0, URBZ_AUTOSTART self-test
-    .rumble = nullptr,                       // changes a rumble before it is set
+    .rumble = &pad::Rumble,                  // vibration off or scaled (pad.cpp)
     // The game draws 640x448 inside its 640x480 frame: its own 2D screen matrix is 640 by 448 with
     // a 16-row y offset in every captured draw (sdk/runtime/xdk/d3d8.cpp), the intro movie is
     // 640x448, and a 1920x1080 window measured exactly 36 black rows (16 guest rows) at the top and
