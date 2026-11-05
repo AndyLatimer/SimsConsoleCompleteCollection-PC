@@ -96,6 +96,9 @@ bool HudUp(uint32_t h) {
 // object that replaces it.
 std::atomic<uint32_t> g_hud_data{0};
 
+// a job shift is on and the game's own job HUD is up (JobMode, below): the modern corners step aside
+std::atomic<bool> g_job_mode{false};
+
 }  // namespace
 
 namespace hud {
@@ -103,6 +106,7 @@ namespace hud {
 bool Read(State& out) {
     const uint32_t h = LiveHudData();
     if (!h || !HudUp(h)) return false;  // no city yet, or the game's own HUD is not up
+    if (g_job_mode.load(std::memory_order_relaxed)) return false;  // a shift: the game's job HUD stays
     LOG_FIRST(3, "hud: read, HUDData %08X, globals %08X", h, kernel::R32(0x2EDF60u));
     const uint32_t p = R8(h + 0xF9u) & 1u;
     const uint32_t m = h + 0xA8u + 6u * p;
@@ -318,14 +322,12 @@ struct Hidden {
 
 // hud0's own status children: exactly what the HUD symbol (character 162 of tsc3_ingame.apt) places
 // on its third frame. The reputation meter, mood face and clock (mc_rep, mc_mood, mc_clockText, ...)
-// live inside mc_meters and go with it. mc_meters_job is never hidden: it is the job HUD, which carries
-// what only a job has and which the modern HUD does not redraw. Outside a job it sits on an empty
-// frame (both clips are always live and _visible, logged by NoteChildren), so it should draw nothing
-// then - an assumption still to be confirmed on screen in and out of a job. mc_actionProto, the pie
+// live inside mc_meters and mc_meters_job and go with them - outside a job shift. During a shift
+// (JobMode) none of them is hidden: the job HUD is the game's. mc_actionProto, the pie
 // menu and queue the script adds beside them, stays: it is interaction, not status.
 const char* const kStatusClips[] = {
-    "mc_meters",    "mc_meterbar0", "mc_meterbar1", "mc_meterbar2",      "mc_meterbar3",
-    "mc_meterbar4", "mc_simoleons", "mc_meterClockPoll", "mc_ringtone",
+    "mc_meters",    "mc_meters_job", "mc_meterbar0", "mc_meterbar1",      "mc_meterbar2",
+    "mc_meterbar3", "mc_meterbar4",  "mc_simoleons", "mc_meterClockPoll", "mc_ringtone",
 };
 
 bool StatusClip(const char* name) {
@@ -367,31 +369,36 @@ void NoteChildren(uint32_t hud) {
                            Visible(c) ? "" : "(invisible)");
     }
     now[n] = '\0';
-    // diagnostic: the high half of [obj+0x04] of mc_meters and mc_meters_job, which moves as their
-    // timelines play (17 -> 13 -> 9 seen during a load), logged whenever either changes, with the
-    // HUD state, to tell job mode from the dumps of a run that enters a job
-    {
-        static uint32_t last = ~0u;  // title thread only
-        const uint32_t m = Child(hud, "mc_meters"), j = Child(hud, "mc_meters_job");
-        const uint32_t fm = GuestPtr(m, 8) ? kernel::R32(m + 4u) >> 16 : 0xFFFFu;
-        const uint32_t fj = GuestPtr(j, 8) ? kernel::R32(j + 4u) >> 16 : 0xFFFFu;
-        const uint32_t key = fm << 16 | fj;
-        if (key != last) {
-            last = key;
-            const uint32_t h = LiveHudData();
-            LOG_FIRST(400, "hud: meters field mc_meters %u mc_meters_job %u (HUD_state %u, jobLevel %u)", fm, fj,
-                      h ? R8(h + 0xE6u) : 255u, h ? uint32_t(kernel::R16(h + 0xCEu)) : 0u);
-        }
-    }
     if (std::strcmp(now, seen) == 0) return;
     std::snprintf(seen, sizeof seen, "%s", now);
     LOG_FIRST(64, "hud: hud0 children: %s", now);
+}
+
+// The frame a clip's timeline is on: the high half of [obj+0x04] (the low half is the flags, with the
+// live bit). Logged across a shift on 2026-11-05: in the city mc_meters plays its "show" to 17 while
+// mc_meters_job idles on 14; when a shift starts the game plays mc_meters back down to 9 and
+// mc_meters_job up to 21, and the reverse when it ends.
+constexpr uint32_t kJobIdleFrame = 14;
+uint32_t Frame(uint32_t obj) { return GuestPtr(obj, 8) ? kernel::R32(obj + 0x4u) >> 16 : 0u; }
+
+// A shift is on when the job meters have played further than the normal ones. The job HUD carries the
+// job's own needs in mc_meterbar0..4, so then the whole of hud0 is left to the game and the modern
+// corners are not drawn; the modern dialogue card stays.
+bool JobMode(uint32_t hud) {
+    const uint32_t job = Child(hud, "mc_meters_job"), normal = Child(hud, "mc_meters");
+    // 14 is where mc_meters_job idles; right after the HUD is built mc_meters starts below it (9),
+    // which without this would read as a shift for the half second of the "show"
+    return job && normal && Frame(job) > kJobIdleFrame && Frame(job) > Frame(normal);
 }
 
 void HideHud(uint32_t hud, Hidden& out) {
     char name[24];
     uint32_t proto = 0;
     NoteChildren(hud);
+    const bool job = JobMode(hud);
+    if (job != g_job_mode.exchange(job, std::memory_order_relaxed))
+        LOGI("hud: %s a job shift: %s", job ? "into" : "out of", job ? "the game's own job HUD" : "the modern HUD");
+    if (job) return;  // nothing in hud0 is hidden during a shift
     uint32_t c = FirstChild(hud);
     for (uint32_t i = 0; i < kMaxSiblings && GuestPtr(c, 0x5C); i++, c = kernel::R32(c + 0x58u)) {
         if (!Live(c) || !ChildName(c, name)) continue;
