@@ -84,14 +84,21 @@ También quedan objetivos, trabajos, minijuegos, vídeos `_sp` y textos largos q
 - Pendiente: varios perfiles, carga tras progreso largo (trabajos, relaciones, inventario), archivo
   dañado, guardar/cargar varias veces en una sesión.
 
-### 4. HUD moderno mejorado - **Probado** en la ciudad; **HUD de trabajo en desarrollo**
+### 4. HUD moderno mejorado - **Probado** en la ciudad y en un turno de trabajo
 
-Problema abierto: en un turno de trabajo, upstream y nuestras primeras versiones ocultaban el HUD de
-trabajo del juego (`mc_meters_job`). Ahora ya no se oculta y su marco aparece debajo del HUD moderno,
-pero, según el usuario, siguen sin verse las necesidades del trabajo. Lo más probable es que estén en
-`mc_meterbar0..4`, que se siguen ocultando. `mc_meters` y `mc_meters_job` están siempre vivos y con
-`_visible` activo, así que hace falta otra señal para saber si hay turno: el log registra los hijos
-de `hud0` y la mitad alta de `[clip+4]` de ambos clips, que cambia con su línea de tiempo.
+HUD de trabajo, resuelto el 2026-11-05. Upstream ocultaba siempre el HUD de trabajo del juego, que el
+moderno no redibuja (las necesidades propias del trabajo).
+- La mitad alta de `[clip+4]` es el fotograma del clip. En la ciudad `mc_meters` está en 17 y
+  `mc_meters_job` en reposo en 14; en un turno, `mc_meters` baja a 9 y `mc_meters_job` sube a 21-22.
+  `HUD_jobLevel` (`[H+0xCE]`) pasa a 1 al empezar la transición al turno, casi un segundo antes, y a 0
+  al terminar.
+- Durante un turno no se oculta nada de `hud0` y las esquinas del HUD moderno no se dibujan; la
+  tarjeta de diálogo moderna se mantiene. `mc_meters_job` no se oculta nunca: un clip sin el bit de
+  vivo descarta el código que tiene encolado, así que, oculto, nunca reproducía su "show" y el turno no
+  se detectaba.
+- Verificado con el usuario: log `into a job shift` a los 140,86 s, y el HUD de trabajo del juego
+  aparece con los iconos de las necesidades del trabajo. Pendiente: confirmar en pantalla la vuelta al
+  HUD moderno al terminar el turno (el log de sesiones anteriores ya registra esa transición).
 
 - **Fuentes TrueType** (`hud::LoadFonts`, desde el gancho `window` de `game_info.cpp`): Segoe UI
   Semibold para el HUD, rasterizada a 64 px, y Segoe UI para el panel F1, a 32 px con la escala
