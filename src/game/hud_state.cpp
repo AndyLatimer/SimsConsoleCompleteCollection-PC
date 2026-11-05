@@ -318,11 +318,14 @@ struct Hidden {
 
 // hud0's own status children: exactly what the HUD symbol (character 162 of tsc3_ingame.apt) places
 // on its third frame. The reputation meter, mood face and clock (mc_rep, mc_mood, mc_clockText, ...)
-// live inside mc_meters and mc_meters_job and go with them. mc_actionProto, the pie menu and queue
-// the script adds beside them, stays: it is interaction, not status.
+// live inside mc_meters and go with it. mc_meters_job is never hidden: it is the job HUD, which carries
+// what only a job has and which the modern HUD does not redraw. Outside a job it sits on an empty
+// frame (both clips are always live and _visible, logged by NoteChildren), so it should draw nothing
+// then - an assumption still to be confirmed on screen in and out of a job. mc_actionProto, the pie
+// menu and queue the script adds beside them, stays: it is interaction, not status.
 const char* const kStatusClips[] = {
-    "mc_meters",    "mc_meters_job", "mc_meterbar0", "mc_meterbar1",      "mc_meterbar2",
-    "mc_meterbar3", "mc_meterbar4",  "mc_simoleons", "mc_meterClockPoll", "mc_ringtone",
+    "mc_meters",    "mc_meterbar0", "mc_meterbar1", "mc_meterbar2",      "mc_meterbar3",
+    "mc_meterbar4", "mc_simoleons", "mc_meterClockPoll", "mc_ringtone",
 };
 
 bool StatusClip(const char* name) {
@@ -340,9 +343,55 @@ bool QueuePlate(const char* n) {
     return digit[0] >= '0' && digit[0] <= '9' && digit[1] == '\0';
 }
 
+// A clip's _visible: the float at [[obj+0x48]+0x2C] (property 8 of the getter sub_218120), which
+// the renderer tests apart from the live bit. Visible when it cannot be read.
+bool Visible(uint32_t obj) {
+    const uint32_t props = kernel::R32(obj + 0x48u);
+    if (!GuestPtr(props + 0x2Cu, 4)) return true;
+    float v;
+    std::memcpy(&v, kernel::HostPtr(props + 0x2Cu), sizeof v);
+    return v != 0.0f;
+}
+
+// diagnostic: hud0's children, live and _visible, logged whenever that list changes
+void NoteChildren(uint32_t hud) {
+    static char seen[1024] = "";  // title thread only
+    char now[1024];
+    int n = 0;
+    char name[24];
+    uint32_t c = FirstChild(hud);
+    for (uint32_t i = 0; i < kMaxSiblings && GuestPtr(c, 0x5C) && n < int(sizeof now) - 40;
+         i++, c = kernel::R32(c + 0x58u)) {
+        if (!ChildName(c, name)) continue;
+        n += std::snprintf(now + n, sizeof now - size_t(n), "%s%s%s ", name, Live(c) ? "" : "(dead)",
+                           Visible(c) ? "" : "(invisible)");
+    }
+    now[n] = '\0';
+    // diagnostic: the high half of [obj+0x04] of mc_meters and mc_meters_job, which moves as their
+    // timelines play (17 -> 13 -> 9 seen during a load), logged whenever either changes, with the
+    // HUD state, to tell job mode from the dumps of a run that enters a job
+    {
+        static uint32_t last = ~0u;  // title thread only
+        const uint32_t m = Child(hud, "mc_meters"), j = Child(hud, "mc_meters_job");
+        const uint32_t fm = GuestPtr(m, 8) ? kernel::R32(m + 4u) >> 16 : 0xFFFFu;
+        const uint32_t fj = GuestPtr(j, 8) ? kernel::R32(j + 4u) >> 16 : 0xFFFFu;
+        const uint32_t key = fm << 16 | fj;
+        if (key != last) {
+            last = key;
+            const uint32_t h = LiveHudData();
+            LOG_FIRST(400, "hud: meters field mc_meters %u mc_meters_job %u (HUD_state %u, jobLevel %u)", fm, fj,
+                      h ? R8(h + 0xE6u) : 255u, h ? uint32_t(kernel::R16(h + 0xCEu)) : 0u);
+        }
+    }
+    if (std::strcmp(now, seen) == 0) return;
+    std::snprintf(seen, sizeof seen, "%s", now);
+    LOG_FIRST(64, "hud: hud0 children: %s", now);
+}
+
 void HideHud(uint32_t hud, Hidden& out) {
     char name[24];
     uint32_t proto = 0;
+    NoteChildren(hud);
     uint32_t c = FirstChild(hud);
     for (uint32_t i = 0; i < kMaxSiblings && GuestPtr(c, 0x5C); i++, c = kernel::R32(c + 0x58u)) {
         if (!Live(c) || !ChildName(c, name)) continue;
