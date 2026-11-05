@@ -65,6 +65,7 @@ struct Draft {
     int hdr = 0;            // index into kHdrKeys, app::HdrMode's order
     int paper_white = 200;  // nits
     int peak = 0;           // nits, 0 the display's own maximum
+    int language = 0;       // index into kLanguageKeys
 };
 Draft g_draft;
 app::Mode g_desktop{0, 0};   // read when the panel opens: the mode lookup is a syscall
@@ -84,6 +85,11 @@ const char* const kModeNames[] = {"Fullscreen", "Borderless", "Windowed"};
 // app::HdrMode's order: the setting's string, and what the panel calls it
 const char* const kHdrKeys[] = {"off", "auto", "on"};
 const char* const kHdrNames[] = {"Off", "Auto", "On"};
+// the console language the kernel reports (app::XboxLanguage): the setting's string, and what the panel calls it
+const char* const kLanguageKeys[] = {"english", "spanish"};
+const char* const kLanguageNames[] = {"English", "Espa\xC3\xB1ol (Espa\xC3\xB1" "a)"};
+// what the game read at boot: the panel says when the saved choice is not that yet
+char g_boot_language[16] = "";
 // the renderer takes 0 (the display's own figure) or 80 to 10000 nits; the slider offers the part
 // of that a player can judge by eye, from below this machine's dimmest HDR panel (417 nits) up
 constexpr int kPeakMin = 100, kPeakMax = 2000, kNitStep = 50;
@@ -325,6 +331,11 @@ void SyncDraft() {
     g_draft.hdr = int(app::HdrWanted());
     g_draft.paper_white = int(app::PaperWhiteNits());
     g_draft.peak = int(app::PeakNits());
+    // another name a hand-edited file holds stays as it is unless the player picks one here
+    g_draft.language = -1;
+    for (int i = 0; i < int(std::size(kLanguageKeys)); i++)
+        if (s.language == kLanguageKeys[i]) g_draft.language = i;
+    if (!g_boot_language[0]) std::snprintf(g_boot_language, sizeof g_boot_language, "%s", s.language.c_str());
     g_desktop = app::Desktop();
     g_status[0] = '\0';
     g_status_left = 0.0f;
@@ -358,6 +369,8 @@ void Apply() {
     s.hdr = kHdrKeys[g_draft.hdr];
     s.hdr_paper_white = uint32_t(g_draft.paper_white);
     s.hdr_peak = uint32_t(g_draft.peak);
+    // the guest thread reads it on its next XC_LANGUAGE query; every choice fits the string's own storage
+    if (g_draft.language >= 0) s.language = kLanguageKeys[g_draft.language];
     if (relayout) app::ApplyDisplay();
 }
 
@@ -595,6 +608,24 @@ void DrawSettings() {
     ImGui::SeparatorText("Quality");
     if (BeginRows("##quality_rows", label_width)) {
         DrawQuality();
+        ImGui::EndTable();
+    }
+    ImGui::SeparatorText("Language / Idioma");
+    if (BeginRows("##language_rows", label_width)) {
+        Row("Language");
+        const char* shown = g_draft.language >= 0 ? kLanguageNames[g_draft.language] : app::Get().language.c_str();
+        if (ImGui::BeginCombo("##language", shown)) {
+            for (int i = 0; i < int(std::size(kLanguageKeys)); i++)
+                if (ImGui::Selectable(kLanguageNames[i], g_draft.language == i)) g_draft.language = i;
+            ImGui::EndCombo();
+        }
+        // the title asks the console's language once, at boot
+        const char* draft = g_draft.language >= 0 ? kLanguageKeys[g_draft.language] : g_boot_language;
+        Note(std::strcmp(draft, g_boot_language) != 0
+                 ? "Save, then restart the game: it reads the console language once, at boot. / "
+                   "Guarda y reinicia el juego: lee el idioma de la consola solo al arrancar."
+                 : "The console language the game is told. A disc without that language falls back the way "
+                   "a console set to it did.");
         ImGui::EndTable();
     }
     ImGui::SeparatorText("HUD");
