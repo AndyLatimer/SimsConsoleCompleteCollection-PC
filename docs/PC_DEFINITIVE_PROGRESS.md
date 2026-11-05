@@ -24,12 +24,12 @@ cuanto haya compilador y archivos del juego.
 | Bloqueo | Efecto | Qué hace falta |
 | --- | --- | --- |
 | Sin archivos del juego (XBE USA, SHA-1 `5712b6a3...`) | No se puede recompilar: `generated/` sale del XBE, así que **no hay compilación posible del juego** ni pruebas | Imagen/archivos de la versión **Xbox USA** del usuario en `assets/` (en este equipo solo hay ISOs de PS2 de otros Sims, que no sirven) |
-| Sin toolchain (no hay Visual Studio, clang, cmake, ninja ni Python) | Ni siquiera las herramientas (`xbe_symbols`) compilan | Visual Studio 2022 (Build Tools vale) con "Desktop development with C++", "C++ Clang tools" y "C++ CMake tools"; Python 3 para `tools/*.py` |
+| ~~Sin toolchain~~ **Resuelto** | Instalados VS 2022 Build Tools (MSVC 14.44, Windows SDK, clang de VS, CMake 3.31, Ninja) y Python 3.12. `xbe_symbols.exe` y `xbe_recomp.exe` compilan (`-DXBE_HOST_TOOLS_ONLY=ON`). `cmake --preset release` falla solo porque falta `assets/default.xbe` | - |
 | `gh` sin autenticar | No se puede crear el fork remoto | `gh auth login` por parte del usuario; después `gh repo fork` para el repo y el SDK |
 
 ## Cambios implementados
 
-### 1. Idioma de la consola configurable - **Sin probar** (ni compilado)
+### 1. Idioma de la consola configurable - **Sin probar** (sintaxis comprobada con clang++ `-fsyntax-only`; sin enlazar ni ejecutar)
 
 Hasta ahora el kernel HLE respondía siempre inglés a `ExQueryNonVolatileSetting(XC_LANGUAGE)`
 (`sdk/runtime/kernel/xboxkrnl.cpp`, índice 7 y la copia del EEPROM en `0xE8`). Es la vía por la que
