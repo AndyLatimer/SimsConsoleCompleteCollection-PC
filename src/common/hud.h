@@ -34,6 +34,7 @@ struct Span {
 struct Chat {
     char speaker[64] = {};
     char body[512] = {};
+    char next[64] = {};  // the game's own continue label for this line, "" when it has none
     Span spans[16];
     int span_count = 0;
 };
@@ -47,6 +48,14 @@ bool ReadChat(Chat& out);
 
 // the setting, kept in settings.toml as modern_hud and offered in the F1 panel; on by default
 extern bool g_enabled;
+
+// Loads the HUD's and the panel's TrueType fonts into ImGui's atlas: called once from the game's
+// window hook, after the ImGui context exists and before the first frame builds the atlas. Without
+// a system font it leaves ImGui's own bitmap font in place and the HUD draws with that.
+void LoadFonts();
+// what io.FontGlobalScale must be multiplied by for the panel to keep its size: the UI font is
+// rasterised at twice its nominal size so the panel stays sharp at 2x scale. 1 without it
+float UiFontScale();
 
 // inside the ImGui frame, under app::UiLock: draws the two corner groups at the output's scale
 void Draw(const State& s);

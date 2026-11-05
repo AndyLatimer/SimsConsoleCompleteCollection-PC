@@ -160,6 +160,9 @@ void InitSettings() {
     if (!g_language_named) app::Get().language = "spanish";
 }
 
+// the ImGui context is up and its font atlas not yet built: the HUD's and the panel's faces go in now
+void WindowUp(void*) { hud::LoadFonts(); }
+
 // every polled pad: the scripted self-test first, then the keyboard and mouse (input_kbm.cpp), then
 // the team photo cheat's presses (cheats.cpp). All of them only ever add to what a real controller
 // reported.
@@ -187,7 +190,7 @@ const app::GameInfo app::kGame = {
     .save = nullptr,                         // writes more into it
     .init = &InitSettings,                   // after the settings load, before the window and boot
     .loaded = nullptr,                       // image in memory, before its entry point runs
-    .window = nullptr,                       // the game window is up
+    .window = &WindowUp,                     // the game window is up: the HUD's fonts
 #if defined(_WIN32)
     .message = &kbm::Message,                // window messages first; true takes one
 #else

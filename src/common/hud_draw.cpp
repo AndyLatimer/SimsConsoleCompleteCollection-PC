@@ -27,10 +27,62 @@ bool g_enabled = true;
 
 namespace {
 
+// --- fonts ---
+//
+// ImGui's own font is ProggyClean, a 13-pixel bitmap; drawn at the 24 to 30 pixels the HUD asks for
+// it is blocky, and a small accent (the one on "í") can vanish into the pixel grid. The HUD and the
+// panel use a TrueType font instead, rasterised large and drawn smaller, so text is sharp from 720p
+// to 4K. The ranges cover what the game's text uses in every language it ships: Latin-1 (accents,
+// ñ, ¿, ¡, ª, º, «, »), the typographic quotes and dashes, the ellipsis and the euro sign.
+const ImWchar kGlyphs[] = {0x0020, 0x00FF, 0x0152, 0x0153, 0x2013, 0x2014, 0x2018, 0x201E,
+                           0x2022, 0x2022, 0x2026, 0x2026, 0x20AC, 0x20AC, 0};
+constexpr float kHudRaster = 64.0f;  // the HUD's largest text is 30 px at 1080p, 60 at 4K
+constexpr float kUiRaster = 32.0f;   // the panel's 16 px, at up to 2x
+constexpr float kUiNominal = 16.0f;
+
+ImFont* g_hud_font = nullptr;
+float g_ui_font_scale = 1.0f;
+
+// the first of these that exists: Windows' own UI faces, then the usual Linux ones
+#if defined(_WIN32)
+const char* const kHudFaces[] = {"C:\\Windows\\Fonts\\seguisb.ttf", "C:\\Windows\\Fonts\\segoeuib.ttf",
+                                 "C:\\Windows\\Fonts\\segoeui.ttf"};
+const char* const kUiFaces[] = {"C:\\Windows\\Fonts\\segoeui.ttf"};
+#else
+const char* const kHudFaces[] = {"/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+                                 "/usr/share/fonts/TTF/DejaVuSans-Bold.ttf",
+                                 "/usr/share/fonts/dejavu-sans-fonts/DejaVuSans-Bold.ttf"};
+const char* const kUiFaces[] = {"/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+                                "/usr/share/fonts/TTF/DejaVuSans.ttf",
+                                "/usr/share/fonts/dejavu-sans-fonts/DejaVuSans.ttf"};
+#endif
+
+bool Exists(const char* path) {
+    if (FILE* f = std::fopen(path, "rb")) {
+        std::fclose(f);
+        return true;
+    }
+    return false;
+}
+
+template <size_t N>
+ImFont* AddFirst(const char* const (&faces)[N], float px) {
+    ImFontConfig cfg;
+    cfg.OversampleH = 2;
+    cfg.OversampleV = 2;
+    cfg.PixelSnapH = false;
+    for (const char* face : faces)
+        if (Exists(face))
+            if (ImFont* f = ImGui::GetIO().Fonts->AddFontFromFileTTF(face, px, &cfg, kGlyphs)) return f;
+    return nullptr;
+}
+
+ImFont* HudFont() { return g_hud_font ? g_hud_font : ImGui::GetFont(); }
+
 // the shape of the whole HUD at 1080p; every length below is multiplied by the output's scale
 constexpr float kBase = 1080.0f;
 constexpr float kMargin = 28.0f;
-constexpr float kBarW = 132.0f, kBarH = 12.0f, kBarGap = 16.0f, kIcon = 26.0f;
+constexpr float kBarW = 124.0f, kBarH = 13.0f, kBarGap = 18.0f, kIcon = 32.0f;
 constexpr float kDial = 58.0f;  // mood dial radius
 
 // The game draws 640x448 inside its 640x480 frame and the host now presents those rows alone
@@ -152,6 +204,13 @@ void IconBed(ImDrawList* dl, ImVec2 c, float s, ImU32 col, float t) {
 
 using IconFn = void (*)(ImDrawList*, ImVec2, float, ImU32, float);
 
+// The dark translucent plate a HUD group sits on, so it reads over a white wall as well as over the
+// night sky. Drawn into the draw list's back channel once the group's extent is known.
+void Plate(ImDrawList* dl, ImVec2 a, ImVec2 b, float k) {
+    dl->AddRectFilled(a, b, Rgba(0.03f, 0.04f, 0.06f, 0.50f), 16.0f * k);
+    dl->AddRect(a, b, Rgba(1, 1, 1, 0.10f), 16.0f * k, 0, std::max(1.0f, 1.2f * k));
+}
+
 // the mood dial: a ring with an arc filled to the mood, and a face that follows it
 void MoodDial(ImDrawList* dl, ImVec2 c, float r, float mood, float t) {
     const ImU32 col = Level(mood);
@@ -170,22 +229,69 @@ void MoodDial(ImDrawList* dl, ImVec2 c, float r, float mood, float t) {
                            ImVec2(c.x + r * 0.38f, c.y + r * 0.22f), col, t * 1.6f);
 }
 
+// a small analogue clock face, hands at the time it shows
+void IconClock(ImDrawList* dl, ImVec2 c, float r, int hour, int minute, ImU32 col, float t) {
+    dl->AddCircle(c, r, col, 32, t);
+    const float m = float(minute) / 60.0f, h = (float(hour % 12) + m) / 12.0f;
+    const float am = -1.5707964f + m * 6.2831853f, ah = -1.5707964f + h * 6.2831853f;
+    dl->AddLine(c, ImVec2(c.x + std::cos(ah) * r * 0.50f, c.y + std::sin(ah) * r * 0.50f), col, t * 1.2f);
+    dl->AddLine(c, ImVec2(c.x + std::cos(am) * r * 0.78f, c.y + std::sin(am) * r * 0.78f), col, t);
+}
+
+// the pad's A button, as the console's own green face with its letter
+void ButtonA(ImDrawList* dl, ImFont* font, ImVec2 c, float r) {
+    dl->AddCircleFilled(c, r, Rgba(0.30f, 0.68f, 0.20f, 1.0f), 24);
+    dl->AddCircle(c, r, Rgba(1, 1, 1, 0.55f), 24, std::max(1.0f, r * 0.10f));
+    const float size = r * 1.35f;
+    const ImVec2 ts = TextSize(font, size, "A");
+    dl->AddText(font, size, ImVec2(c.x - ts.x * 0.5f, c.y - ts.y * 0.5f), Rgba(1, 1, 1, 1), "A");
+}
+
+// a motive close to empty: the bar's outline pulses red, once a second, so it is seen without
+// having to read the colours
+void LowWarning(ImDrawList* dl, ImVec2 at, float w, float h, float v, float t) {
+    if (v >= 0.2f) return;
+    const float phase = 0.5f + 0.5f * std::sin(float(ImGui::GetTime()) * 6.2831853f);
+    const float grow = h * 0.35f;
+    dl->AddRect(ImVec2(at.x - grow, at.y - grow), ImVec2(at.x + w + grow, at.y + h + grow),
+                Rgba(1.0f, 0.22f, 0.18f, 0.25f + 0.6f * phase), h * 0.5f + grow, 0, t * 1.5f);
+}
+
 }  // namespace
+
+void LoadFonts() {
+    ImGuiIO& io = ImGui::GetIO();
+    // the panel's face first: the atlas' first font is the default one ImGui draws its windows with
+    if (ImFont* ui = AddFirst(kUiFaces, kUiRaster)) {
+        io.FontDefault = ui;
+        g_ui_font_scale = kUiNominal / kUiRaster;
+    }
+    g_hud_font = AddFirst(kHudFaces, kHudRaster);
+    // without the panel's face the HUD's would be the atlas' first and so the default: keep ImGui's own
+    if (!io.FontDefault && g_hud_font) io.FontDefault = io.Fonts->AddFontDefault();
+}
+
+float UiFontScale() { return g_ui_font_scale; }
 
 void Draw(const State& s) {
     ImGuiIO& io = ImGui::GetIO();
     if (io.DisplaySize.x < 1.0f || io.DisplaySize.y < 1.0f) return;
     // the HUD belongs under any panel the overlay opens, and must never take a click
     ImDrawList* dl = ImGui::GetBackgroundDrawList();
-    ImFont* font = ImGui::GetFont();
+    ImFont* font = HudFont();
     const float k = std::max(io.DisplaySize.y / kBase, 0.5f);  // the output's scale
     const float t = std::max(1.0f, 1.6f * k);                  // line weight
     const ImU32 white = Rgba(1, 1, 1, 0.95f);
     const float top = kBandTop * io.DisplaySize.y;         // first row of picture
     const float floor_y = kLegacyFloor * io.DisplaySize.y;  // where the game's own HUD ended
 
+    // each group draws into channel 1 and its plate goes under it in channel 0
+    const float plate_pad = 10.0f * k;
+
     // --- top left: the reputation number, the bar to the next unlock, the clock ---
     {
+        dl->ChannelsSplit(2);
+        dl->ChannelsSetCurrent(1);
         const float x = kMargin * k, y = top + kMargin * k;
         const float num = 30.0f * k, boxh = 38.0f * k;
         char rep[16];
@@ -199,17 +305,29 @@ void Draw(const State& s) {
 
         const float bx = x + boxw, by = y + boxh * 0.5f - 5.0f * k;
         const float bw = 150.0f * k, bh = 10.0f * k;
+        dl->AddRectFilled(ImVec2(bx, by), ImVec2(bx + bw, by + bh), Rgba(1, 1, 1, 0.12f), bh * 0.5f);
         Bar(dl, ImVec2(bx, by), bw, bh, s.progress, Rgba(1.0f, 0.78f, 0.25f, 0.95f));
         Star(dl, ImVec2(bx + bw + 16.0f * k, y + boxh * 0.5f), 14.0f * k, Rgba(1.0f, 0.78f, 0.25f, 0.95f));
 
-        const int h12 = s.hour % 12 == 0 ? 12 : s.hour % 12;
+        // the game's clock, 24-hour as Spain and most of Europe read it, behind a small dial
         char clock[16];
-        std::snprintf(clock, sizeof clock, "%d:%02d %s", h12, s.minute, s.hour < 12 ? "am" : "pm");
-        Text(dl, font, 28.0f * k, ImVec2(bx + bw + 38.0f * k, y + boxh * 0.5f - 14.0f * k), white, clock);
+        std::snprintf(clock, sizeof clock, "%02d:%02d", std::clamp(s.hour, 0, 23), std::clamp(s.minute, 0, 59));
+        const float cr = 11.0f * k, cx = bx + bw + 46.0f * k, cy = y + boxh * 0.5f;
+        dl->AddCircleFilled(ImVec2(cx, cy), cr + 3.0f * k, Rgba(0, 0, 0, 0.45f), 32);
+        IconClock(dl, ImVec2(cx, cy), cr, s.hour, s.minute, white, std::max(1.0f, 1.4f * k));
+        const float csize = 28.0f * k;
+        const ImVec2 cs = TextSize(font, csize, clock);
+        Text(dl, font, csize, ImVec2(cx + cr + 10.0f * k, cy - cs.y * 0.5f), white, clock);
+        dl->ChannelsSetCurrent(0);
+        Plate(dl, ImVec2(x - plate_pad, y - plate_pad),
+              ImVec2(cx + cr + 10.0f * k + cs.x + plate_pad * 1.4f, y + boxh + plate_pad), k);
+        dl->ChannelsMerge();
     }
 
     // --- bottom left: the mood dial, then the five motives ---
     {
+        dl->ChannelsSplit(2);
+        dl->ChannelsSetCurrent(1);
         const float r = kDial * 0.5f * k;
         const float base = floor_y;
         const ImVec2 c(kMargin * k + r, base - r);
@@ -225,8 +343,13 @@ void Draw(const State& s) {
             const float x = x0 + float(i) * (bw + gap);
             const ImU32 col = Level(values[i]);
             icons[i](dl, ImVec2(x + bw * 0.5f, iy), icon, col, t);
+            LowWarning(dl, ImVec2(x, by), bw, bh, values[i], t);
             Bar(dl, ImVec2(x, by), bw, bh, values[i], col);
         }
+        dl->ChannelsSetCurrent(0);
+        Plate(dl, ImVec2(c.x - r - plate_pad, std::min(c.y - r, iy - icon * 0.5f) - plate_pad),
+              ImVec2(x0 + 5.0f * bw + 4.0f * gap + plate_pad * 1.4f, base + plate_pad), k);
+        dl->ChannelsMerge();
     }
 
     // --- bottom right: the action queue ---
@@ -271,15 +394,39 @@ void Draw(const State& s) {
 //
 // It sits where the original sits - the upper left band of the screen - and scales from the
 // output height like the rest of the HUD, so the text is the same physical size at 1080p and 4K.
+//
+// The card is as wide as its text needs, up to 62% of the screen, so a two-word line is not a long
+// empty slab. When the game gives the line a continue label it is shown in the bottom right with the
+// pad's A button, the way the console's box offers it.
 void DrawChat(const Chat& c) {
     ImGuiIO& io = ImGui::GetIO();
     if (io.DisplaySize.x < 1.0f || io.DisplaySize.y < 1.0f || c.body[0] == '\0') return;
     ImDrawList* dl = ImGui::GetBackgroundDrawList();
-    ImFont* font = ImGui::GetFont();
+    ImFont* font = HudFont();
     const float k = std::max(io.DisplaySize.y / kBase, 0.5f);
-    const float pad = 22.0f * k, name_size = 24.0f * k, body_size = 27.0f * k;
+    const float pad = 22.0f * k, name_size = 24.0f * k, body_size = 27.0f * k, next_size = 21.0f * k;
     const float x = kMargin * k, y = 96.0f * k;  // below the reputation row, where the game's box is
-    const float w = std::min(io.DisplaySize.x * 0.62f, 980.0f * k);
+    const float max_w = std::min(io.DisplaySize.x * 0.62f, 980.0f * k);
+
+    // the speaker as a name: the game stores some in lower case ("will")
+    char speaker[sizeof c.speaker];
+    std::snprintf(speaker, sizeof speaker, "%s", c.speaker);
+    if (speaker[0] >= 'a' && speaker[0] <= 'z') speaker[0] = char(speaker[0] - 'a' + 'A');
+
+    // the widest the card needs: its longest hard line, its name, its continue label
+    float natural = TextSize(font, name_size, speaker).x;
+    {
+        const char* line = c.body;
+        for (const char* p = c.body;; p++) {
+            if (*p == '\n' || *p == '\0') {
+                natural = std::max(natural, font->CalcTextSizeA(body_size, FLT_MAX, 0.0f, line, p).x);
+                if (*p == '\0') break;
+                line = p + 1;
+            }
+        }
+        if (c.next[0]) natural = std::max(natural, TextSize(font, next_size, c.next).x + next_size * 2.0f);
+    }
+    const float w = std::clamp(natural + pad * 2.0f + 2.0f * k, std::min(420.0f * k, max_w), max_w);
 
     // lay the body out by words so it wraps inside the card, keeping each word's span colour
     struct Line {
@@ -314,15 +461,16 @@ void DrawChat(const Chat& c) {
     }
 
     const float body_h = float(line_count) * body_size * 1.22f;
-    const float h = pad * 2.0f + name_size * 1.5f + body_h;
+    const float next_h = c.next[0] ? next_size * 1.7f : 0.0f;
+    const float h = pad * 2.0f + name_size * 1.5f + body_h + next_h;
     // the card: a dark translucent slab, a soft edge, and an accent rail down the speaker's side
     dl->AddRectFilled(ImVec2(x, y), ImVec2(x + w, y + h), Rgba(0.04f, 0.05f, 0.07f, 0.82f), 14.0f * k);
     dl->AddRect(ImVec2(x, y), ImVec2(x + w, y + h), Rgba(1, 1, 1, 0.14f), 14.0f * k, 0, std::max(1.0f, 1.4f * k));
     dl->AddRectFilled(ImVec2(x, y + 10.0f * k), ImVec2(x + 5.0f * k, y + h - 10.0f * k),
                       Rgba(1.0f, 0.62f, 0.22f, 0.95f), 3.0f * k);
 
-    if (c.speaker[0])
-        Text(dl, font, name_size, ImVec2(x + pad, y + pad * 0.6f), Rgba(1.0f, 0.62f, 0.22f, 1.0f), c.speaker);
+    if (speaker[0])
+        Text(dl, font, name_size, ImVec2(x + pad, y + pad * 0.6f), Rgba(1.0f, 0.62f, 0.22f, 1.0f), speaker);
 
     // each line is drawn in runs, so a span's colour applies to exactly the characters it covers
     float ty = y + pad * 0.6f + name_size * 1.5f;
@@ -351,6 +499,16 @@ void DrawChat(const Chat& c) {
             i = end;
         }
         ty += body_size * 1.22f;
+    }
+
+    // the continue label, right-aligned under the text, behind the A button
+    if (c.next[0]) {
+        const ImVec2 ns = TextSize(font, next_size, c.next);
+        const float r = next_size * 0.55f;
+        const float ny = y + h - pad * 0.7f - ns.y;
+        const float nx = x + w - pad - ns.x;
+        ButtonA(dl, font, ImVec2(nx - r - 8.0f * k, ny + ns.y * 0.5f), r);
+        Text(dl, font, next_size, ImVec2(nx, ny), Rgba(0.85f, 0.88f, 0.92f, 0.95f), c.next);
     }
 }
 

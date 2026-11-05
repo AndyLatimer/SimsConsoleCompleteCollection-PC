@@ -520,6 +520,7 @@ bool ReadChat(Chat& out) {
     if (!GuestPtr(d, 0x10) || (state != 1u && state != 2u)) return false;
     ReadWide(kernel::R32(d + 0x8u), out.speaker, int(sizeof out.speaker));
     ReadWide(kernel::R32(d + 0x4u), out.body, int(sizeof out.body), out.spans, &out.span_count);
+    ReadWide(kernel::R32(d + 0xCu), out.next, int(sizeof out.next));
     return out.body[0] != '\0';
 }
 

@@ -73,7 +73,6 @@ Verificado también (2026-11-05, partida nueva en castellano):
 Pendiente: en una captura reducida "¡Así se hace!" parecía mostrar "Asi". El disco sí tiene "Así", así
 que hay que ampliar un diálogo con "í" para descartar que la fuente del HUD moderno pierda la tilde.
 También quedan objetivos, trabajos, minijuegos, vídeos `_sp` y textos largos que puedan desbordar.
-El reloj del HUD moderno ("7:08 am") es texto del host y sigue en formato inglés.
 
 ### 3. Guardar y cargar - **Probado** (un ciclo)
 
@@ -84,6 +83,24 @@ El reloj del HUD moderno ("7:08 am") es texto del host y sigue en formato inglé
   Urbie"; al elegirla, el juego cargó en la ciudad con hora, necesidades y lugar.
 - Pendiente: varios perfiles, carga tras progreso largo (trabajos, relaciones, inventario), archivo
   dañado, guardar/cargar varias veces en una sesión.
+
+### 4. HUD moderno mejorado - **Probado** en la ciudad a 1280x720 (tarjeta de diálogo sin probar)
+
+- **Fuentes TrueType** (`hud::LoadFonts`, desde el gancho `window` de `game_info.cpp`): Segoe UI
+  Semibold para el HUD, rasterizada a 64 px, y Segoe UI para el panel F1, a 32 px con la escala
+  compensada (`hud::UiFontScale`). Cubren Latin-1 (acentos, ñ, ¿, ¡, ª, º, «, »), las comillas
+  tipográficas, los guiones, «…» y «€». Antes se usaba ProggyClean, una fuente de mapa de bits de
+  13 px ampliada al doble: texto pixelado y tildes pequeñas dudosas. En Linux se usa DejaVu Sans; sin
+  ninguna fuente del sistema se queda la de ImGui.
+- **Reloj en 24 horas** (`07:18`) con una pequeña esfera analógica.
+- **Placas translúcidas** detrás de los grupos superior e inferior izquierdos: se leen sobre paredes
+  claras y sobre el cielo nocturno. La barra de reputación vacía ya se ve.
+- **Iconos de necesidades** más grandes (de 26 a 32 px a 1080p) y barras algo más gruesas.
+- **Necesidad crítica** (< 20 %): el contorno de la barra parpadea en rojo una vez por segundo.
+  Implementado, pero no se ha visto todavía en pantalla.
+- **Tarjeta de diálogo**: nombre con mayúscula inicial ("will" pasa a "Will"), ancho ajustado al
+  texto y etiqueta de continuar del juego (`[D+0x0C]`) con el botón Ⓐ. Implementada, pero no
+  verificada en pantalla todavía.
 
 ## Investigación
 

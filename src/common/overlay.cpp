@@ -176,7 +176,7 @@ void ScaleStyle(ImGuiIO& io) {
     g_ui_scale = want;
     ImGui::GetStyle() = BaseStyle();
     ImGui::GetStyle().ScaleAllSizes(want);
-    io.FontGlobalScale = want;  // ImGui picks the font size up at the next NewFrame
+    io.FontGlobalScale = want * hud::UiFontScale();  // ImGui picks the font size up at the next NewFrame
 }
 
 void Sample(float dt) {
