@@ -112,7 +112,10 @@ También quedan objetivos, trabajos, minijuegos, vídeos `_sp` y textos largos q
   02 stick izquierdo (L), 04 stick derecho (R). Los cuatro se han deducido de las frases en inglés del
   disco. El resto (03, 05, 06, 09...) aparece como una ficha neutra hasta identificarlos.
   "_" es el espacio no separable del juego ("CAPACIDAD_SOCIAL", "This_is_your_XAM") y se muestra como
-  espacio. Compilado, pero sin ver en pantalla.
+  espacio. **Probado**: "Presiona Ⓐ para empezar la CAPACIDAD SOCIAL. Presiona Ⓐ otra vez para
+  alcanzar la zona objetivo." aparece con el botón A verde y sin guiones bajos; "¡Gástate § en
+  ESTILO!" también se ve bien. Siguen sin verse en pantalla B, L, R, los botones sin identificar y la
+  etiqueta de continuar.
 
 ## Investigación
 
