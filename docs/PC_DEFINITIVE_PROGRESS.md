@@ -21,39 +21,55 @@ cuanto haya compilador y archivos del juego.
 
 ## Bloqueos actuales (2026-11-05)
 
-| Bloqueo | Efecto | Qué hace falta |
-| --- | --- | --- |
-| Sin archivos del juego (XBE USA, SHA-1 `5712b6a3...`) | No se puede recompilar: `generated/` sale del XBE, así que **no hay compilación posible del juego** ni pruebas | Imagen/archivos de la versión **Xbox USA** del usuario en `assets/` (en este equipo solo hay ISOs de PS2 de otros Sims, que no sirven) |
-| ~~Sin toolchain~~ **Resuelto** | Instalados VS 2022 Build Tools (MSVC 14.44, Windows SDK, clang de VS, CMake 3.31, Ninja) y Python 3.12. `xbe_symbols.exe` y `xbe_recomp.exe` compilan (`-DXBE_HOST_TOOLS_ONLY=ON`). `cmake --preset release` falla solo porque falta `assets/default.xbe` | - |
-| `gh` sin autenticar | No se puede crear el fork remoto | `gh auth login` por parte del usuario; después `gh repo fork` para el repo y el SDK |
+| Bloqueo | Estado |
+| --- | --- |
+| Archivos del juego | **Resuelto.** Discos Xbox USA (volcado completo, XBE SHA-1 `5712b6a3...`, coincide) y PAL (`ef9f7455...`) del usuario, extraídos con `tools/xiso_extract.py` a `assets/` y a `X:/projects/urbz-pc/pal/` (fuera del repo) |
+| Toolchain | **Resuelto.** VS 2022 Build Tools (MSVC 14.44, Windows SDK, clang de VS, CMake 3.31, Ninja) y Python 3.12. `build.bat` compila `Urbz.exe` de forma nativa en unos minutos |
+| `gh` sin autenticar | **Bloqueado.** No se puede crear el fork remoto: `gh auth login` por parte del usuario. Hasta entonces el submódulo `sdk` apunta a un commit (`b18fba4`) que solo existe en local |
 
 ## Cambios implementados
 
-### 1. Idioma de la consola configurable - **Sin probar** (sintaxis comprobada con clang++ `-fsyntax-only`; sin enlazar ni ejecutar)
+### 1. Idioma de la consola configurable (SDK) - **Probado**
 
-Hasta ahora el kernel HLE respondía siempre inglés a `ExQueryNonVolatileSetting(XC_LANGUAGE)`
-(`sdk/runtime/kernel/xboxkrnl.cpp`, índice 7 y la copia del EEPROM en `0xE8`). Es la vía por la que
-cualquier título XDK (`XGetLanguage`) decide su idioma.
+El kernel HLE respondía siempre inglés a `ExQueryNonVolatileSetting(XC_LANGUAGE)`. Ahora:
 
-- `sdk/runtime/app/app.h`, `settings.cpp`: nuevo ajuste `language` en `settings.toml`
-  (`english`, `spanish`, ... los nueve valores de `XC_LANGUAGE`), `app::XboxLanguage()` y la variable
-  `XBE_LANGUAGE=<nombre>` para pruebas. Un nombre desconocido conserva el valor por defecto (inglés).
-- `sdk/runtime/kernel/xboxkrnl.cpp`: ambas respuestas usan `app::XboxLanguage()`.
-- `src/common/overlay.cpp`: sección "Language / Idioma" en F1 con English / Español (España); se guarda
-  con *Save* y avisa de que hay que reiniciar (el juego lo lee al arrancar).
+- `sdk/runtime/app/app.h`, `settings.cpp`: ajuste `language` en `settings.toml` (los nueve valores de
+  `XC_LANGUAGE`), `app::XboxLanguage()` y `XBE_LANGUAGE=<nombre>` para pruebas.
+- `sdk/runtime/kernel/xboxkrnl.cpp`: índice 7 y la copia del EEPROM usan `app::XboxLanguage()`.
+- `src/common/overlay.cpp`: sección "Language / Idioma" en F1 (English / Español (España)), avisa de que
+  hace falta reiniciar.
 
-Lo que **no** se sabe todavía: si el disco USA contiene textos en castellano. Si los contiene, este
-ajuste debería bastar para activarlos; si no, el juego caerá a inglés y la siguiente fase es la capa de
-localización alimentada con los recursos de la versión PAL del usuario (ver abajo). El valor por
-defecto sigue siendo inglés hasta comprobarlo, para no cambiar el comportamiento del SDK con otros juegos.
+Por sí solo **no bastó**: el XBE USA no consulta el idioma para sus textos (solo en la pantalla de disco
+sucio). Ver el punto 2.
+
+### 2. Castellano oficial con el XBE USA - **Probado** (menú principal y diálogo de partida)
+
+Hallazgos, verificados con los dos discos del usuario:
+
+- `DATA/` y `movies/` son **idénticos byte a byte** en USA y PAL (44 archivos); solo cambia
+  `default.xbe`. El disco USA ya trae las tablas de texto en inglés, francés, alemán, italiano y
+  castellano (UTF-16, `datasets.arc` / `quickdat.arc`).
+- El XBE USA conserva todo el código que elige por idioma (global `0x36BF44`, leída en `0x117E4`,
+  `0x14004`, `0x453C0`, `0x45450` → `ea_games_sp`, `0x454E0`, `0x12E024`). La única diferencia: su
+  función de arranque guarda **0** (`0x11911: mov [0x36BF44], ebx`) donde la PAL guarda
+  `GetGameLanguage()` (PAL `0x118B0`, que traduce `XGetLanguage`: alemán 3, francés 2, español 5,
+  italiano 4, resto 1).
+- `config/game.toml`: `[[hook]]` después de `0x11911` → `src/game/language.cpp` escribe el valor que
+  habría devuelto la función PAL. Inglés sigue siendo 0, idéntico al original.
+- `src/common/game_info.cpp`: **castellano por defecto** si `settings.toml` no nombra un idioma.
+
+Verificado ejecutando `Urbz.exe` (2026-11-05):
+- Sin `language` en el archivo: log `language: console 5 -> game 5`, logotipo "Los Urbz - Sims en la
+  ciudad", menú "1 Jugador / 2 Jugadores / Créditos", diálogo "¿Quieres cargar una partida existente o
+  empezar una nueva partida?" con "Nueva partida / Cargar partida / Cancelar". Tildes y "¿" correctos.
+- `language = "english"`: log `console 1 -> game 0`, logotipo "The Urbz" como el original.
+
+Pendiente de verificar: creación del Urb, diálogos y objetivos en partida, minijuegos, guardado en
+castellano, vídeos `_sp` y textos largos que puedan desbordar.
 
 ## Investigación
 
-- **Idioma:** el XBE USA lee el idioma del EEPROM. El disco USA trae vídeos USA y PAL (`movies/`), lo
-  que sugiere un disco con contenido compartido, pero nada de `docs/` documenta tablas de cadenas por
-  idioma en `DATA/*.arc`. Primera prueba con el juego: `XBE_LANGUAGE=spanish` y comprobar el menú.
-  Si no hay castellano: comparar `DATA/` de la versión PAL (archivos de idioma, índices `index*.ind`,
-  codificación) antes de diseñar el mapeo de identificadores. No se sustituirá el XBE USA.
+- **Idioma:** resuelto (ver punto 2). El XBE PAL no hace falta para jugar; solo sirvió de referencia.
 - **Guardado:** las partidas van a `hdd\` junto al exe (ruta relativa: portable). upstream solo ha
   probado cargar la partida del autor; guardar/cargar/reabrir sigue sin verificar en este fork.
 - **Audio/vídeo:** según `docs/gap-analysis.md` faltan efectos DSP, filtros y envolventes en DirectSound;
@@ -66,8 +82,8 @@ defecto sigue siendo inglés hasta comprobarlo, para no cambiar el comportamient
 
 ## Pendiente (orden)
 
-1. Compilar referencia sin cambios (rama `upstream/master`) y la rama `pc-definitive`; arrancar ambas.
-2. Probar `language = "spanish"` con el disco USA.
+1. Compilar referencia sin cambios (`upstream/master`) para comparar rendimiento.
+2. Recorrer en castellano: creación del Urb, primer distrito, diálogos, objetivos.
 3. Guardar / cargar / reabrir: matriz de pruebas real.
 4. Benchmarks por distrito (media, 1% low, percentiles de frame time) upstream vs fork.
 5. Mando: DualSense USB, reconexión, ajustes de zona muerta y vibración.

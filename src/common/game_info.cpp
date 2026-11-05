@@ -5,6 +5,9 @@
 #include <cstring>
 
  #include "app/app.h"
+
+#include <toml++/toml.hpp>
+
 #include "common/cheats.h"
 #include "common/hud.h"
 #include "common/input_kbm.h"
@@ -144,6 +147,19 @@ void AutostartPad(int port, input::Pad& pad) {
     }
 }
 
+// Spanish (Spain) unless the settings file names a language: the disc has the official Spanish text
+// (src/game/language.cpp). Load only reaches kGame.load when the file parses, so a first run with no
+// file at all is settled in init, which comes after.
+bool g_language_named = false;
+
+void LoadSettings(const void* table) {
+    g_language_named = static_cast<const toml::table*>(table)->contains("language");
+}
+
+void InitSettings() {
+    if (!g_language_named) app::Get().language = "spanish";
+}
+
 // every polled pad: the scripted self-test first, then the keyboard and mouse (input_kbm.cpp), then
 // the team photo cheat's presses (cheats.cpp). All of them only ever add to what a real controller
 // reported.
@@ -167,9 +183,9 @@ const app::GameInfo app::kGame = {
     .images = {{"default.xbe", "Urbz"}},     // each recompiled xbe and its exe, for title launches
     // game settings kept in the settings file; the HUD one defaults on (hud.cpp)
     .options = {{"modern_hud", &hud::g_enabled, nullptr}},
-    .load = nullptr,                         // reads more from the settings file's toml::table
+    .load = &LoadSettings,                   // reads more from the settings file's toml::table
     .save = nullptr,                         // writes more into it
-    .init = nullptr,                         // after the settings load, before the window and boot
+    .init = &InitSettings,                   // after the settings load, before the window and boot
     .loaded = nullptr,                       // image in memory, before its entry point runs
     .window = nullptr,                       // the game window is up
 #if defined(_WIN32)
