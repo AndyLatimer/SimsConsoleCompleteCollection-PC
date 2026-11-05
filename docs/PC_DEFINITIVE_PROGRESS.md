@@ -84,7 +84,14 @@ También quedan objetivos, trabajos, minijuegos, vídeos `_sp` y textos largos q
 - Pendiente: varios perfiles, carga tras progreso largo (trabajos, relaciones, inventario), archivo
   dañado, guardar/cargar varias veces en una sesión.
 
-### 4. HUD moderno mejorado - **Probado** en la ciudad a 1280x720 (tarjeta de diálogo sin probar)
+### 4. HUD moderno mejorado - **Probado** en la ciudad; **HUD de trabajo en desarrollo**
+
+Problema abierto: en un turno de trabajo, upstream y nuestras primeras versiones ocultaban el HUD de
+trabajo del juego (`mc_meters_job`). Ahora ya no se oculta y su marco aparece debajo del HUD moderno,
+pero, según el usuario, siguen sin verse las necesidades del trabajo. Lo más probable es que estén en
+`mc_meterbar0..4`, que se siguen ocultando. `mc_meters` y `mc_meters_job` están siempre vivos y con
+`_visible` activo, así que hace falta otra señal para saber si hay turno: el log registra los hijos
+de `hud0` y la mitad alta de `[clip+4]` de ambos clips, que cambia con su línea de tiempo.
 
 - **Fuentes TrueType** (`hud::LoadFonts`, desde el gancho `window` de `game_info.cpp`): Segoe UI
   Semibold para el HUD, rasterizada a 64 px, y Segoe UI para el panel F1, a 32 px con la escala
@@ -148,6 +155,40 @@ Verificado (2026-11-05):
 Pendiente: confirmar la barra de luz naranja y la vibración (ni el juego ni el test la registran en el
 log), la conexión y desconexión en caliente, el efecto real de la zona muerta y las sensibilidades,
 Bluetooth, y otros mandos (Xbox, DualShock 4).
+
+### 6. Rendimiento - **En desarrollo**
+
+Equipo de prueba: Ryzen 7 5700G, RTX 3060 Ti, 15,6 GB de RAM, monitor 2560x1080, Windows 11.
+Modo ventana sin bordes, límite de 60 FPS con vsync, misma partida (copia del 2026-11-05 15:57).
+
+- **Medición por fotograma**: `URBZ_FRAMELOG=<csv>` (`src/common/framelog.cpp`, solo instrumentación)
+  y `tools/framestats.py` (media, 1 % y 0,1 % low, percentiles, tirones). Referencia: worktree
+  `X:/projects/urbz-pc/urbz-upstream`, rama `bench-upstream` (upstream `aac2198` más solo el
+  registro).
+- **Hallazgo**: el README de upstream anuncia una caché de shaders en disco, pero se revirtió en el SDK
+  (`15dcf87`) por un cuelgue del driver. En Direct3D 12 cada efecto nuevo se compilaba en el momento
+  (`D3DCompile`).
+- **Corrección** (SDK `4705df0`): caché de bytecode en `shadercache/<hash>.cso`, síncrona (sin draws
+  aplazados, que era lo que rompía el driver), clave con sal de compilador y opciones, cabecera DXBC
+  validada y escritura atómica.
+
+Recorrido automático: cargar la partida y, en la ciudad, 20 s quieto, 5 s alejando la cámara al
+máximo, 20 s alejado y 5 s girando la cámara. Ventana de unos 50 s:
+
+| Ejecución | FPS medios | 1 % low | 0,1 % low | p99 ms | Peor fotograma | Tirones >2x |
+| --- | --- | --- | --- | --- | --- | --- |
+| upstream (sin caché en disco) | 60,0 | 48,1 | 33,8 | 18,8 | 38,6 ms | 1 |
+| fork, caché vacía | 58,2 | 13,1 | 2,1 | 20,2 | 874,8 ms | 8 |
+| fork, caché llena (1) | 59,7 | 33,8 | 14,7 | 21,8 | 131,9 ms | 3 |
+| fork, caché llena (2) | 60,0 | 47,7 | 37,2 | 19,1 | 30,6 ms | 0 |
+
+Límites de la comparación, para no sobrevenderla: la simulación no es determinista. Con la misma
+partida, upstream entró en el turno de trabajo (interior, cámara corta) y el fork se quedó en la calle
+(la cámara alejada enseña más ciudad), así que las filas no son el mismo escenario. Lo que sí se ve
+dentro del fork es el efecto de la caché: los picos de 1,8 s al cargar y de 875 ms al girar la cámara
+de la primera ejecución no se repiten cuando la caché está llena. Upstream sufre esos mismos picos
+cada vez que aparece un efecto nuevo en una sesión. Solo se ha medido a 60 FPS con vsync; faltan
+las mediciones sin límite, otros distritos y otro hardware.
 
 ## Investigación
 
