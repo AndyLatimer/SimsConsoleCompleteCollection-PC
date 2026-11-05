@@ -5,6 +5,7 @@
 #include "common/overlay.h"
 
 #include "common/cheats.h"
+#include "common/framelog.h"
 #include "common/hud.h"
 #include "common/pad.h"
 #include "core/input.h"
@@ -806,6 +807,7 @@ void DrawSettings() {
 }  // namespace
 
 void Draw(double fps) {
+    framelog::Tick();  // URBZ_FRAMELOG: one row per presented frame
     // the renderer calls this inside its frame, but a hook that cannot be reached by a broken
     // context is worth the two compares: this runs on the render thread
     if (!ImGui::GetCurrentContext()) return;
