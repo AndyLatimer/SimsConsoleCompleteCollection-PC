@@ -6,6 +6,7 @@
 
 #include "common/cheats.h"
 #include "common/framelog.h"
+#include "common/gameplay.h"
 #include "common/hud.h"
 #include "common/pad.h"
 #include "core/input.h"
@@ -754,6 +755,14 @@ void DrawSettings() {
     ImGui::SeparatorText("Controller / Mando");
     if (BeginRows("##pad_rows", label_width)) {
         DrawController();
+        ImGui::EndTable();
+    }
+    ImGui::SeparatorText("Gameplay");
+    if (BeginRows("##gameplay_rows", label_width)) {
+        Row("2-player game speed");
+        ImGui::Checkbox("##twoplayerspeed", &gameplay::g_two_player_speed);
+        Note("The original turns the triggers' game speed off in a two-player game. On, either player's "
+             "right trigger speeds time up, with the game's own one-player logic.");
         ImGui::EndTable();
     }
     ImGui::SeparatorText("HUD");

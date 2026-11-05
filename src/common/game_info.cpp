@@ -12,6 +12,7 @@
 #include "common/hud.h"
 #include "common/input_kbm.h"
 #include "common/overlay.h"
+#include "common/gameplay.h"
 #include "common/pad.h"
 #include "core/input.h"
 #include "core/log.h"
@@ -201,7 +202,8 @@ const app::GameInfo app::kGame = {
                 {"pad_move_sensitivity", nullptr, &pad::g_move},
                 {"pad_camera_sensitivity", nullptr, &pad::g_camera},
                 {"pad_rumble", &pad::g_rumble, nullptr},
-                {"pad_rumble_strength", nullptr, &pad::g_rumble_strength}},
+                {"pad_rumble_strength", nullptr, &pad::g_rumble_strength},
+                {"two_player_speed", &gameplay::g_two_player_speed, nullptr}},
     .load = &LoadSettings,                   // reads more from the settings file's toml::table
     .save = nullptr,                         // writes more into it
     .init = &InitSettings,                   // after the settings load, before the window and boot

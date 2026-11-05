@@ -288,3 +288,10 @@ XPP_MemoryUnitType          = 0x2B06A0
 at = 0x00011911
 call = "UrbzSetLanguage"
 after = true
+
+# game speed in two-player: the speed handler sub_142FF0 returns at 0x143028 when two-player, before
+# it reads the triggers; src/game/twoplayer.cpp jumps past that exit when the setting is on
+[[hook]]
+at = 0x00143024
+call = "UrbzTwoPlayerSpeed"
+on_true = 0x0014302E
