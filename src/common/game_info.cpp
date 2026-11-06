@@ -21,6 +21,11 @@
 #include "core/log.h"
 #include "kernel/kernel.h"
 
+namespace glyphs {
+void Install();             // src/common/button_glyphs.cpp
+extern uint32_t g_enabled;  // button_glyphs: 1 PlayStation, 0 Xbox
+}  // namespace glyphs
+
 namespace {
 
 namespace fs = std::filesystem;
@@ -234,10 +239,16 @@ void BackUpSaves() {
 // settings.toml `language`, a key of language::kChoices; options hold numbers and flags only
 void LoadSettings(const void* table) {
     const auto& t = *static_cast<const toml::table*>(table);
-    language::choice = language::Find(t["language"].value_or(std::string("auto")));
+    // collection default: Spanish (Spain); any other key in settings.toml is respected
+    language::choice = language::Find(t["language"].value_or(std::string("es")));
 }
 void SaveSettings(void* table) {
     static_cast<toml::table*>(table)->insert_or_assign("language", language::kChoices[language::choice].key);
+}
+
+void Init() {
+    BackUpSaves();
+    glyphs::Install();  // before the renderer is made (gpu/ext.h)
 }
 
 void Loaded() {
@@ -261,10 +272,12 @@ const app::GameInfo app::kGame = {
     // game settings kept in the settings file
     .options = {{"mouse_camera_speed", nullptr, &kbm::mouse_camera_speed},
                 {"mute_in_background", &kbm::mute_in_background, nullptr},
-                {"ntsc_videos", &g_ntsc_videos, nullptr}},
+                {"ntsc_videos", &g_ntsc_videos, nullptr},
+                // button_glyphs: 1 PlayStation button icons, 0 the title's Xbox ones (src/common/button_glyphs.cpp)
+                {"button_glyphs", nullptr, &glyphs::g_enabled}},
     .load = &LoadSettings,                    // reads more from the settings file's toml::table: language
     .save = &SaveSettings,                    // writes more into it
-    .init = &BackUpSaves,                     // after the settings load, before the window and boot
+    .init = &Init,                            // after the settings load, before the window and boot: save backups, glyphs
     .loaded = &Loaded,                        // image in memory, before its entry point runs: NTSC videos
     .window = nullptr,                        // the game window is up
     .message = &kbm::Message,                 // window messages first; true takes one
