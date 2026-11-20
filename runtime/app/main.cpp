@@ -26,6 +26,7 @@
 #include "gpu/backend.h"
 #include "image_symbols.h"
 #include "kernel/kernel.h"
+#include "kernel/memory.h"
 
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND, UINT, WPARAM, LPARAM);
 
@@ -66,6 +67,27 @@ LONG WINAPI WriteCrashDump(EXCEPTION_POINTERS* e) {
                                     MiniDumpWithUnloadedModules | MiniDumpWithIndirectlyReferencedMemory),
                       e ? &info : nullptr, nullptr, nullptr);
     CloseHandle(f);
+    // guest RAM beside it (.guest: runs of u32 va, u32 size, bytes): the image and the contiguous
+    // 64 MB, where the title's heaps live
+    wcscat_s(name, L".guest");
+    HANDLE g = CreateFileW((dir / name).c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (g != INVALID_HANDLE_VALUE && kernel::g_base) {
+        auto run = [&](uint32_t lo, uint32_t hi) {
+            for (uint32_t va = lo; va < hi;) {
+                if (!mem::IsCommitted(va)) { va += mem::kPage; continue; }
+                uint32_t end = va;
+                while (end < hi && mem::IsCommitted(end)) end += mem::kPage;
+                uint32_t hdr[2] = {va, end - va};
+                DWORD w;
+                WriteFile(g, hdr, 8, &w, nullptr);
+                WriteFile(g, kernel::g_base + va, end - va, &w, nullptr);
+                va = end;
+            }
+        };
+        run(mem::kUserLow, 0x01000000);
+        run(mem::kContiguousBase, mem::kContiguousBase + mem::kPhysicalSize);
+        CloseHandle(g);
+    }
     logx::Flush();
     return EXCEPTION_CONTINUE_SEARCH;
 }
