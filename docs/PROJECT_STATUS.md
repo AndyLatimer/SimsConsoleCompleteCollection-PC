@@ -52,8 +52,8 @@ Estados: **Probado** (verificado jugando o con capturas) · **Sin probar** · **
 Iconos de botón: tabla completa en `X:/projects/sims2-pc/button-assets/README.md`. Back/Start,
 sticks y cruceta se dejan como en Xbox (se parecen a los del DualSense).
 
-**Nota:** el submódulo `sdk` tiene un cambio sin commit en `runtime/app/main.cpp` que no es de
-esta tanda; revisarlo antes de tocar el SDK.
+Tras un cierre, `CrashDumps/` tiene el minidump y al lado un `.guest` con la RAM de la Xbox
+(trozos `[u32 va][u32 tamaño][bytes]`; SDK `dfb7185`).
 
 ## Contenido de Urbz en los datos del juego
 
