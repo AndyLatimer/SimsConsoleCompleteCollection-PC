@@ -1,12 +1,11 @@
 // PlayStation button glyphs: the D3D12 renderer extension that sees every texture level as it is
 // decoded for upload (gpu/ext.h Extension::Decoded).
 //
-// The title's face-button icons are four 32x32 P8 textures, found with SIMS2_TEXDUMP below in the
-// menus, Create a Sim and live mode: a black square, a metallic ring at radius ~13-16 and a coloured
-// centre with the letter, stored bottom row first. Each is known by the FNV-1a hash of its decoded
-// BGRA pixels. With button_glyphs = 1 (settings.toml, the default) the centre inside the ring is
-// redrawn as a black DualSense button with its symbol, by position as SDL maps a DualSense to the
-// console pad: A Cross, B Circle, X Square, Y Triangle. The ring and corners stay the title's own.
+// The title's button icons are 32x32 DXT3 textures (textures.arc button_xbx_*, cntr_XBX_*), stored
+// bottom row first, each known by the FNV-1a hash of its level 0. With button_glyphs = 1
+// (settings.toml, the default) the icon's body is redrawn as a black DualSense button, by position
+// as SDL maps a DualSense to the console pad: A Cross, B Circle, X Square, Y Triangle, White L1,
+// Black R1, the triggers L2 / R2. Outside the body (outline, shadow) the title's own pixels stay.
 // The art is drawn here, at any size, 4x4 supersampled; nothing is loaded from disk.
 //
 // SIMS2_TEXDUMP=<dir>: writes each distinct small texture (level 0, at most 256x256) once, named
@@ -74,26 +73,58 @@ void WriteDds(const std::filesystem::path& p, uint32_t w, uint32_t h, const char
     WriteFile(p, b);
 }
 
-enum class Symbol { None, Cross, Circle, Square, Triangle };
+enum class Symbol { None, Cross, Circle, Square, Triangle, L1, R1, L2, R2 };
 
-// the title's icons, by the hash of level 0 decoded (texdump names)
+// the title's icons, by the hash of level 0 decoded (texdump names). All are 32x32 DXT3 records of
+// textures.arc (button_xbx_*, cntr_XBX_*); the hashes below were computed from the PAL disc and
+// match the play-session dumps where those exist (button-assets/README.md).
 Symbol Known(uint64_t h) {
     switch (h) {
-        // Sims 2 (PAL), from a SIMS2_TEXDUMP of a play session (2026-11-06): 32x32 DXT3, one level,
-        // a green ball with a black A filling the whole texture. B, X, Y and the other buttons were
-        // not loaded as textures in that session.
-        case 0xdd9aa5936b90f73eull: return Symbol::Cross;   // A, green ball
-        case 0xbb44466a9f65d99full: return Symbol::Square;  // X, blue ball ("X para coger" in buy mode)
+        case 0xdd9aa5936b90f73eull: return Symbol::Cross;     // button_xbx_a, green ball
+        case 0xd119ea52f5e1ee82ull: return Symbol::Circle;    // button_xbx_b, red ball
+        case 0xbb44466a9f65d99full: return Symbol::Square;    // button_xbx_x, blue ball
+        case 0x9fe7f5cd0a821baeull: return Symbol::Triangle;  // button_xbx_y, yellow ball
+        // White and Black: SDL maps the DualSense L1 / R1 to them (runtime core/input.cpp)
+        case 0x9236d206b263f7c0ull: return Symbol::L1;        // cntr_XBX_whit, silver ball
+        case 0x729f4c0cf73f09d5ull: return Symbol::R1;        // button_xbx_black, black ball
+        // the triggers: L / R, or the language's letter for left (I, G, S, V) and right (D, H)
+        case 0x7e8cdc5d16aed761ull:                           // button_xbx_l
+        case 0x1859437ec26af5d1ull:                           // button_xbx_l_I (izquierdo)
+        case 0x619d710c99e540e7ull:                           // button_xbx_l_G (gauche)
+        case 0x5e355265a223a4d5ull:                           // button_xbx_l_S (sinistro)
+        case 0x8a12def969081268ull: return Symbol::L2;        // button_xbx_l_V (vanster/venstre)
+        case 0x8f1843a08c4a7e51ull:                           // button_xbx_r
+        case 0xfcb5eee6815cc65cull:                           // button_xbx_l_D (derecho/droite/destro)
+        case 0x2c5bf1124df4b5eaull: return Symbol::R2;        // button_xbx_l_H (hoger/hojre)
         default: return Symbol::None;
     }
 }
 
-// the ball in icon units (32 per icon, y down), and the symbol scale against the Sims 1 layout (radius 14).
-// Sims 2's ball fills its texture: centre (15.5, 15.5), radius 15.5 with its dark outline.
-constexpr float kCx = 15.5f, kCy = 15.5f, kR = 15.5f, kS = kR / 14.0f;
-
+// Where the title's icon body sits, in icon units (32 per icon, y down): the face buttons fill
+// their texture (centre 15.5, radius 15.5 with the dark outline); White and Black are smaller balls;
+// the triggers are rounded squares with a drop shadow to the right and below, which stays.
+struct Shape {
+    bool ball;
+    float cx, cy, r;        // ball
+    float hx, hy, corner;   // rounded box: half extents around (cx, cy), corner radius
+};
+Shape ShapeOf(Symbol s) {
+    switch (s) {
+        case Symbol::L1: return {true, 15.5f, 15.5f, 12.5f, 0, 0, 0};
+        case Symbol::R1: return {true, 16.5f, 15.5f, 12.5f, 0, 0, 0};
+        case Symbol::L2:
+        case Symbol::R2: return {false, 15.5f, 15.4f, 0, 12.3f, 12.0f, 4.5f};
+        default: return {true, 15.5f, 15.5f, 15.5f, 0, 0, 0};
+    }
+}
 float Clamp01(float v) { return std::min(1.0f, std::max(0.0f, v)); }
-
+// signed distance to the body's edge (negative inside)
+float ShapeDist(const Shape& sh, float x, float y) {
+    if (sh.ball) return std::sqrt((x - sh.cx) * (x - sh.cx) + (y - sh.cy) * (y - sh.cy)) - sh.r;
+    const float qx = std::fabs(x - sh.cx) - (sh.hx - sh.corner), qy = std::fabs(y - sh.cy) - (sh.hy - sh.corner);
+    const float ox = std::max(qx, 0.0f), oy = std::max(qy, 0.0f);
+    return std::sqrt(ox * ox + oy * oy) + std::min(std::max(qx, qy), 0.0f) - sh.corner;
+}
 // distance from p to the segment ab
 float SegDist(float px, float py, float ax, float ay, float bx, float by) {
     float vx = bx - ax, vy = by - ay, wx = px - ax, wy = py - ay;
@@ -101,10 +132,33 @@ float SegDist(float px, float py, float ax, float ay, float bx, float by) {
     float dx = wx - t * vx, dy = wy - t * vy;
     return std::sqrt(dx * dx + dy * dy);
 }
-
-// is the point (in units of a 32-pixel icon, centre 16,16, y down) on the symbol's stroke
-bool OnSymbol(Symbol s, float x, float y) {
-    const float cx = kCx, cy = kCy, t = 1.55f * kS;  // half the stroke width
+// distance from p to the arc of centre c, radius r, from angle a0 to a1 (radians, y down, a0 < a1)
+float ArcDist(float px, float py, float cx, float cy, float r, float a0, float a1) {
+    float a = std::atan2(py - cy, px - cx);
+    while (a < a0) a += 6.2831853f;
+    if (a <= a1) return std::fabs(std::sqrt((px - cx) * (px - cx) + (py - cy) * (py - cy)) - r);
+    const float e0 = std::hypot(px - cx - r * std::cos(a0), py - cy - r * std::sin(a0));
+    const float e1 = std::hypot(px - cx - r * std::cos(a1), py - cy - r * std::sin(a1));
+    return std::min(e0, e1);
+}
+// distance to one character of the shoulder labels, in a 5 x 9 cell with its top left at (0, 0)
+float CharDist(char c, float x, float y) {
+    switch (c) {
+        case 'L': return std::min(SegDist(x, y, 0, 0, 0, 9), SegDist(x, y, 0, 9, 5, 9));
+        case 'R': return std::min({SegDist(x, y, 0, 9, 0, 0), SegDist(x, y, 0, 0, 2.6f, 0),
+                                   ArcDist(x, y, 2.6f, 2.3f, 2.3f, -1.5708f, 1.5708f), SegDist(x, y, 2.6f, 4.6f, 0, 4.6f),
+                                   SegDist(x, y, 2.4f, 4.6f, 5, 9)});
+        case '1': return std::min(SegDist(x, y, 0.8f, 2.0f, 3, 0), SegDist(x, y, 3, 0, 3, 9));
+        case '2': return std::min({ArcDist(x, y, 2.5f, 2.5f, 2.5f, -3.1416f, 0.6f),
+                                   SegDist(x, y, 2.5f + 2.5f * 0.825f, 2.5f + 2.5f * 0.565f, 0, 9), SegDist(x, y, 0, 9, 5, 9)});
+        default: return 1e9f;
+    }
+}
+// is the point (icon units, y down) on the symbol's stroke
+bool OnSymbol(Symbol s, const Shape& sh, float x, float y) {
+    const float cx = sh.cx, cy = sh.cy;
+    const float kS = 15.5f / 14.0f;  // face symbols: scale against the Sims 1 layout (radius 14)
+    const float t = 1.55f * kS;      // half the stroke width
     switch (s) {
         case Symbol::Cross: {
             const float r = 5.6f * kS;
@@ -126,42 +180,51 @@ bool OnSymbol(Symbol s, float x, float y) {
             const float qx = cx + r * 0.866f, qy = by;
             return SegDist(x, y, ax, ay, bx, by) < t || SegDist(x, y, bx, by, qx, qy) < t || SegDist(x, y, qx, qy, ax, ay) < t;
         }
+        case Symbol::L1: case Symbol::R1: case Symbol::L2: case Symbol::R2: {
+            // two characters in 5 x 9 cells 2 apart (a 12 x 9 label), scaled to the body and centred on it
+            const char a = (s == Symbol::L1 || s == Symbol::L2) ? 'L' : 'R';
+            const char b = (s == Symbol::L1 || s == Symbol::R1) ? '1' : '2';
+            const float sc = (sh.ball ? sh.r : sh.hx) / 11.5f;
+            const float lx = (x - cx) / sc + 6.0f, ly = (y - cy) / sc + 4.5f;
+            return std::min(CharDist(a, lx, ly), CharDist(b, lx - 7.0f, ly)) < 0.95f;
+        }
         default: return false;
     }
 }
-
-// the DualSense symbol colours, BGR
+// the DualSense symbol colours, RGB; the shoulder labels are light grey
 void SymbolColour(Symbol s, float& r, float& g, float& b) {
     switch (s) {
         case Symbol::Cross: r = 124; g = 178; b = 232; break;
         case Symbol::Circle: r = 255; g = 102; b = 102; break;
         case Symbol::Square: r = 231; g = 155; b = 213; break;
         case Symbol::Triangle: r = 64; g = 226; b = 160; break;
-        default: r = g = b = 255; break;
+        default: r = g = b = 225; break;
     }
 }
-
-// redraws the centre of one level (w x h BGRA, bottom row first) inside the ring
+// redraws the body of one level (w x h BGRA, bottom row first) as a black DualSense button
 void Paint(Symbol s, uint32_t w, uint32_t h, uint8_t* px, uint32_t pitch) {
     const float k = 32.0f / float(std::min(w, h));  // pixel -> icon units
+    const Shape sh = ShapeOf(s);
+    const float half = sh.ball ? sh.r : sh.hy, top = sh.cy - half, size = 2.0f * half;
     float sr, sg, sb;
     SymbolColour(s, sr, sg, sb);
     for (uint32_t row = 0; row < h; row++) {
         const uint32_t y = h - 1 - row;  // stored bottom row first
         for (uint32_t x = 0; x < w; x++) {
             const float ux = (float(x) + 0.5f) * k, uy = (float(y) + 0.5f) * k;
-            const float d = std::sqrt((ux - kCx) * (ux - kCx) + (uy - kCy) * (uy - kCy));
-            const float inner = Clamp01(kR + 0.5f - d);  // the whole ball, edge antialiased
+            const float d = ShapeDist(sh, ux, uy);
+            const float inner = Clamp01(0.5f - d);  // the whole body, edge antialiased
             if (inner <= 0.0f) continue;
             float cover = 0.0f;
             for (int sy = 0; sy < 4; sy++)
                 for (int sx = 0; sx < 4; sx++)
-                    cover += OnSymbol(s, (float(x) + (sx + 0.5f) / 4.0f) * k, (float(y) + (sy + 0.5f) / 4.0f) * k) ? 1.0f : 0.0f;
+                    cover += OnSymbol(s, sh, (float(x) + (sx + 0.5f) / 4.0f) * k, (float(y) + (sy + 0.5f) / 4.0f) * k) ? 1.0f : 0.0f;
             cover /= 16.0f;
             // a black glossy button: lighter at the top, a soft highlight top left, a thin grey bezel
-            const float shade = 46.0f - 30.0f * Clamp01((uy - kCy + kR) / (2.0f * kR));
-            const float hl = 38.0f * Clamp01(1.0f - std::sqrt((ux - kCx + 4.0f) * (ux - kCx + 4.0f) + (uy - kCy + 7.0f) * (uy - kCy + 7.0f)) / 7.5f);
-            const float bezel = 110.0f * Clamp01(1.0f - std::fabs(d - (kR - 0.9f)) / 1.1f);
+            const float shade = 46.0f - 30.0f * Clamp01((uy - top) / size);
+            const float u = size / 31.0f, hx = sh.cx - 4.0f * u, hy = top + 8.5f * u;
+            const float hl = 38.0f * Clamp01(1.0f - std::sqrt((ux - hx) * (ux - hx) + (uy - hy) * (uy - hy)) / (7.5f * u));
+            const float bezel = 110.0f * Clamp01(1.0f - std::fabs(d + 0.9f) / 1.1f);
             float r = shade + hl + bezel, g = shade + hl + bezel, b = shade + 4.0f + hl + bezel;
             r += (sr - r) * cover;
             g += (sg - g) * cover;

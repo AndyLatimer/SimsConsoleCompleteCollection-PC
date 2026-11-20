@@ -283,3 +283,39 @@ XPP_MemoryUnitType          = 0x2D8C40
 # argument locations in API order for functions a link time code generated library compiled with another
 # convention: a register (eax ebx ecx edx esi edi ebp) or "stack" for the next stack slot, which the callee pops
 [abi]
+
+# Floor catalog table 0x3BF000 (72 entries) moved to 256 entries in system memory: src/game_pal/hooks.cpp
+[[hook]]
+at = 0x0026E77E
+call = "FloorTableVector"
+after = true
+
+[[hook]]
+at = 0x00271119
+call = "FloorTableVector"
+after = true
+
+[[hook]]
+at = 0x0004A271
+call = "FloorTableStore"
+on_true = 0x0004A277
+
+[[hook]]
+at = 0x0004ACC4
+call = "FloorTableEdx"
+after = true
+
+[[hook]]
+at = 0x0004ADA1
+call = "FloorTableEax"
+after = true
+
+[[hook]]
+at = 0x0004BD7F
+call = "FloorTableEsi"
+after = true
+
+[[hook]]
+at = 0x0004C4A8
+call = "FloorTableEdi"
+after = true

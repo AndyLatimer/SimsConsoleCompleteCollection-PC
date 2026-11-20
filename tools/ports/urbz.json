@@ -1,0 +1,1376 @@
+{
+ "_doc": "Objetos de Los Urbz portados a Los Sims 2. Estado de cada uno en docs/estudio-port-objetos.md (seccion 'Objetos portados'). Uso: python tools/objport.py PAL_DATA URBZ_DATA tools/ports/urbz.json -o OUT. 'shaders': 'direct' (shader de Urbz convertido) o 'template' (plantilla de Sims 2 con la textura de Urbz). 'tanda' solo documenta. 'full': objeto funcional (art_full: todas las casillas que dibujan, estados y esqueleto de Urbz sobre la conducta de la base). 'tiles': suelos y paredes de Urbz al catalogo de Construir (port_tiles): category, floor_price, plantillas de shader de suelo/pared para los shaders que no se convierten.",
+ "defaults": {
+  "shader_template": "art_wall_painting_plumbobwarhol",
+  "icon_template": "art_wall_painting_01_action_queue",
+  "shaders": "direct"
+ },
+ "objects": [
+  {
+   "model": "art_wall_poker_dogs",
+   "base": "art_wall_romantic_large",
+   "guid": "0x5A5A0101",
+   "tanda": 1
+  },
+  {
+   "model": "art_wall_ad_eyetoy",
+   "base": "art_wall_painting_01",
+   "guid": "0x5A5A0111",
+   "tanda": 1
+  },
+  {
+   "model": "art_wall_ad_eyetoy_02",
+   "base": "art_wall_painting_01",
+   "guid": "0x5A5A0121",
+   "tanda": 1
+  },
+  {
+   "model": "art_wall_adbanner",
+   "base": "art_wall_painting_01",
+   "guid": "0x5A5A0131",
+   "tanda": 1
+  },
+  {
+   "model": "art_wall_band_poster",
+   "base": "art_wall_painting_01",
+   "guid": "0x5A5A0141",
+   "tanda": 1
+  },
+  {
+   "model": "art_wall_celebrity_photos",
+   "base": "art_wall_painting_01",
+   "guid": "0x5A5A0151",
+   "tanda": 1
+  },
+  {
+   "model": "art_wall_haight",
+   "base": "art_wall_painting_01",
+   "guid": "0x5A5A0161",
+   "tanda": 1
+  },
+  {
+   "model": "art_wall_haight_2wide",
+   "base": "art_wall_romantic_large",
+   "guid": "0x5A5A0171",
+   "tanda": 1
+  },
+  {
+   "model": "art_wall_japanese_painting",
+   "base": "art_wall_painting_01",
+   "guid": "0x5A5A0181",
+   "tanda": 1
+  },
+  {
+   "model": "art_wall_japanese_scroll",
+   "base": "art_wall_painting_01",
+   "guid": "0x5A5A0191",
+   "tanda": 1
+  },
+  {
+   "model": "art_wall_japanese_swords",
+   "base": "art_wall_painting_01",
+   "guid": "0x5A5A01A1",
+   "tanda": 1
+  },
+  {
+   "model": "art_wall_llama_head",
+   "base": "art_wall_painting_01",
+   "guid": "0x5A5A01B1",
+   "tanda": 1
+  },
+  {
+   "model": "art_wall_machine_blades",
+   "base": "art_wall_painting_01",
+   "guid": "0x5A5A01C1",
+   "tanda": 1
+  },
+  {
+   "model": "art_wall_machine_eyetoy",
+   "base": "art_wall_painting_01",
+   "guid": "0x5A5A01D1",
+   "tanda": 1
+  },
+  {
+   "model": "art_wall_machine_metalplate",
+   "base": "art_wall_painting_01",
+   "guid": "0x5A5A01E1",
+   "tanda": 1
+  },
+  {
+   "model": "art_wall_painting_03",
+   "base": "art_wall_painting_01",
+   "guid": "0x5A5A01F1",
+   "tanda": 1
+  },
+  {
+   "model": "art_wall_painting_eyetoy_02",
+   "base": "art_wall_painting_01",
+   "guid": "0x5A5A0201",
+   "tanda": 1
+  },
+  {
+   "model": "art_wall_poster_eyetoy",
+   "base": "art_wall_painting_01",
+   "guid": "0x5A5A0211",
+   "tanda": 1
+  },
+  {
+   "model": "art_wall_punk_flag",
+   "base": "art_wall_romantic_large",
+   "guid": "0x5A5A0221",
+   "tanda": 1
+  },
+  {
+   "model": "art_wall_punk_vandal",
+   "base": "art_wall_romantic_large",
+   "guid": "0x5A5A0231",
+   "tanda": 1
+  },
+  {
+   "model": "art_wall_travelmap_1wide",
+   "base": "art_wall_painting_01",
+   "guid": "0x5A5A0241",
+   "tanda": 1
+  },
+  {
+   "model": "art_wall_travelmap_2wide",
+   "base": "art_wall_romantic_large",
+   "guid": "0x5A5A0251",
+   "tanda": 1
+  },
+  {
+   "model": "art_wall_vent_circular",
+   "base": "art_wall_painting_01",
+   "guid": "0x5A5A0261",
+   "texts": {
+    "es": {
+     "cat": "Respiradero"
+    }
+   },
+   "tanda": 1
+  },
+  {
+   "model": "art_floor_aquarium_01",
+   "base": "art_sculpture_japanese",
+   "guid": "0x5A5A0271",
+   "tanda": 2
+  },
+  {
+   "model": "art_floor_aquarium_02",
+   "base": "art_sculpture_japanese",
+   "guid": "0x5A5A0281",
+   "tanda": 2
+  },
+  {
+   "model": "art_floor_ad_eyetoy",
+   "base": "art_sculpture_japanese",
+   "guid": "0x5A5A0291",
+   "tanda": 2
+  },
+  {
+   "model": "art_floor_ad_eyetoy_02",
+   "base": "art_sculpture_japanese",
+   "guid": "0x5A5A02A1",
+   "tanda": 2
+  },
+  {
+   "model": "art_floor_machine_claw",
+   "base": "art_sculpture_japanese",
+   "guid": "0x5A5A02B1",
+   "tanda": 2
+  },
+  {
+   "model": "art_sculpture_aquarium_01",
+   "base": "art_sculpture_japanese",
+   "guid": "0x5A5A02C1",
+   "tanda": 2
+  },
+  {
+   "model": "art_floor_ad_subwaymap",
+   "base": "scenery_shrub_2x1",
+   "guid": "0x5A5A02D1",
+   "tanda": 2
+  },
+  {
+   "model": "art_floor_machine_jack",
+   "base": "scenery_shrub_2x1",
+   "guid": "0x5A5A02E1",
+   "tanda": 2
+  },
+  {
+   "model": "art_wall_aquarium_01",
+   "base": "art_wall_romantic_large",
+   "guid": "0x5A5A02F1",
+   "tanda": 2
+  },
+  {
+   "model": "seating_3x1_futon",
+   "base": "seating_sofa_modern_3x1",
+   "guid": "0x5A5A0301",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "seating_3x1_ornate",
+   "base": "seating_sofa_modern_3x1",
+   "guid": "0x5A5A0311",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "seating_3x1_set01",
+   "base": "seating_sofa_modern_3x1",
+   "guid": "0x5A5A0321",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "seating_biker_3x1",
+   "base": "seating_sofa_modern_3x1",
+   "guid": "0x5A5A0331",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "seating_carseat_3x1",
+   "base": "seating_sofa_modern_3x1",
+   "guid": "0x5A5A0341",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "seating_punk_3x1",
+   "base": "seating_sofa_modern_3x1",
+   "guid": "0x5A5A0351",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "seating_sofa_couch_x_modern",
+   "base": "seating_sofa_modern_3x1",
+   "guid": "0x5A5A0361",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "seating_2x1_bench_public",
+   "base": "seating_sofa_loveseat_groovy",
+   "guid": "0x5A5A0371",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "seating_2x1_diner",
+   "base": "seating_sofa_loveseat_groovy",
+   "guid": "0x5A5A0381",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "seating_2x1_ornate",
+   "base": "seating_sofa_loveseat_groovy",
+   "guid": "0x5A5A0391",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "seating_2x1_set01",
+   "base": "seating_sofa_loveseat_groovy",
+   "guid": "0x5A5A03A1",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "seating_2x1_wiseguys",
+   "base": "seating_sofa_loveseat_groovy",
+   "guid": "0x5A5A03B1",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "seating_biker_2x1",
+   "base": "seating_sofa_loveseat_groovy",
+   "guid": "0x5A5A03C1",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "seating_biker_picnic_2x1",
+   "base": "seating_sofa_loveseat_groovy",
+   "guid": "0x5A5A03D1",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "seating_carseat_2x1",
+   "base": "seating_sofa_loveseat_groovy",
+   "guid": "0x5A5A03E1",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "seating_cinderblock_2x1",
+   "base": "seating_sofa_loveseat_groovy",
+   "guid": "0x5A5A03F1",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "seating_foundry_2x1",
+   "base": "seating_sofa_loveseat_groovy",
+   "guid": "0x5A5A0401",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "seating_punk_2x1",
+   "base": "seating_sofa_loveseat_groovy",
+   "guid": "0x5A5A0411",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "seating_sofa_loveseat_x_modern",
+   "base": "seating_sofa_loveseat_groovy",
+   "guid": "0x5A5A0421",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "seating_chair_stationary_biker",
+   "base": "seating_chair_comfy_modern",
+   "guid": "0x5A5A0431",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "seating_chair_stationary_carseat",
+   "base": "seating_chair_comfy_modern",
+   "guid": "0x5A5A0441",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "seating_chair_stationary_cinderblock",
+   "base": "seating_chair_comfy_modern",
+   "guid": "0x5A5A0451",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "seating_chair_stationary_punk",
+   "base": "seating_chair_comfy_modern",
+   "guid": "0x5A5A0461",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "seating_chair_stationary_set01",
+   "base": "seating_chair_comfy_modern",
+   "guid": "0x5A5A0471",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "seating_chair_stationary_wiseguy",
+   "base": "seating_chair_comfy_modern",
+   "guid": "0x5A5A0481",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "seating_chair_livingroom_x_modern",
+   "base": "seating_chair_comfy_modern",
+   "guid": "0x5A5A0491",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "seating_chair_dining_x_modern",
+   "base": "seating_chair_dining_plain",
+   "guid": "0x5A5A04A1",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "seating_chair_scootable_biker",
+   "base": "seating_chair_dining_plain",
+   "guid": "0x5A5A04B1",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "seating_chair_scootable_cozmo",
+   "base": "seating_chair_dining_plain",
+   "guid": "0x5A5A04C1",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "seating_chair_scootable_foundry",
+   "base": "seating_chair_dining_plain",
+   "guid": "0x5A5A04D1",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "seating_chair_scootable_futon",
+   "base": "seating_chair_dining_plain",
+   "guid": "0x5A5A04E1",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "seating_chair_scootable_japanese",
+   "base": "seating_chair_dining_plain",
+   "guid": "0x5A5A04F1",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "seating_chair_scootable_lawn",
+   "base": "seating_chair_dining_plain",
+   "guid": "0x5A5A0501",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "seating_chair_scootable_ornate",
+   "base": "seating_chair_dining_plain",
+   "guid": "0x5A5A0511",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "seating_chair_scootable_wiseguy",
+   "base": "seating_chair_dining_plain",
+   "guid": "0x5A5A0521",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "bed_single_canopy_ornate",
+   "base": "bed_single_brass",
+   "guid": "0x5A5A0531",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "bed_single_cinderblock",
+   "base": "bed_single_brass",
+   "guid": "0x5A5A0541",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "bed_single_futon",
+   "base": "bed_single_brass",
+   "guid": "0x5A5A0551",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "bed_single_industrial",
+   "base": "bed_single_brass",
+   "guid": "0x5A5A0561",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "bed_single_mission",
+   "base": "bed_single_brass",
+   "guid": "0x5A5A0571",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "bed_single_punk",
+   "base": "bed_single_brass",
+   "guid": "0x5A5A0581",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "bed_double_canopy_ornate",
+   "base": "bed_double_brass",
+   "guid": "0x5A5A0591",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "bed_double_futon",
+   "base": "bed_double_brass",
+   "guid": "0x5A5A05A1",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "bed_double_industrial",
+   "base": "bed_double_brass",
+   "guid": "0x5A5A05B1",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "bed_double_mission",
+   "base": "bed_double_brass",
+   "guid": "0x5A5A05C1",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "table_biker_1x1",
+   "base": "table_end_modern_1x1",
+   "guid": "0x5A5A05D1",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "table_cafe_1x1",
+   "base": "table_end_modern_1x1",
+   "guid": "0x5A5A05E1",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "table_cardtable_1x1",
+   "base": "table_end_modern_1x1",
+   "guid": "0x5A5A05F1",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "table_cinderblock_1x1",
+   "base": "table_end_modern_1x1",
+   "guid": "0x5A5A0601",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "table_foundry_1x1",
+   "base": "table_end_modern_1x1",
+   "guid": "0x5A5A0611",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "table_japanese_1x1",
+   "base": "table_end_modern_1x1",
+   "guid": "0x5A5A0621",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "table_milkcrate_1x1",
+   "base": "table_end_modern_1x1",
+   "guid": "0x5A5A0631",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "table_nightclub_1x1",
+   "base": "table_end_modern_1x1",
+   "guid": "0x5A5A0641",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "table_x_modern_1x1",
+   "base": "table_end_modern_1x1",
+   "guid": "0x5A5A0651",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "table_biker_2x1",
+   "base": "table_desk_normal_2x1",
+   "guid": "0x5A5A0661",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "table_biker_picnic_2x1",
+   "base": "table_desk_normal_2x1",
+   "guid": "0x5A5A0671",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "table_foundry_2x1",
+   "base": "table_desk_normal_2x1",
+   "guid": "0x5A5A0681",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "table_japanese_2x1",
+   "base": "table_desk_normal_2x1",
+   "guid": "0x5A5A0691",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "table_neon_2x1",
+   "base": "table_desk_normal_2x1",
+   "guid": "0x5A5A06A1",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "table_nightclub_2x1",
+   "base": "table_desk_normal_2x1",
+   "guid": "0x5A5A06B1",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "table_punk_2x1",
+   "base": "table_desk_normal_2x1",
+   "guid": "0x5A5A06C1",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "table_x_modern_2x1",
+   "base": "table_desk_normal_2x1",
+   "guid": "0x5A5A06D1",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "table_biker_2x2",
+   "base": "table_dining_cheap_red_2x2",
+   "guid": "0x5A5A06E1",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "table_japanese_2x2",
+   "base": "table_dining_cheap_red_2x2",
+   "guid": "0x5A5A06F1",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "table_nightclub_2x2",
+   "base": "table_dining_cheap_red_2x2",
+   "guid": "0x5A5A0701",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "table_x_modern_2x2",
+   "base": "table_dining_cheap_red_2x2",
+   "guid": "0x5A5A0711",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "table_japanese_3x2",
+   "base": "table_modern_3x2",
+   "guid": "0x5A5A0721",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "table_x_modern_3x2",
+   "base": "table_modern_3x2",
+   "guid": "0x5A5A0731",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "bookshelf_cinderblock",
+   "base": "bookshelf_cheap",
+   "guid": "0x5A5A0741",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "bookshelf_glass",
+   "base": "bookshelf_cheap",
+   "guid": "0x5A5A0751",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "bookshelf_industrial",
+   "base": "bookshelf_cheap",
+   "guid": "0x5A5A0761",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "bookshelf_mission",
+   "base": "bookshelf_cheap",
+   "guid": "0x5A5A0771",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "bookshelf_x_minimal",
+   "base": "bookshelf_cheap",
+   "guid": "0x5A5A0781",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "lamp_floor_01",
+   "base": "lamp_floor_modern",
+   "guid": "0x5A5A0791",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "lamp_floor_02",
+   "base": "lamp_floor_modern",
+   "guid": "0x5A5A07A1",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "lamp_floor_floodlight",
+   "base": "lamp_floor_modern",
+   "guid": "0x5A5A07B1",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "lamp_floor_globelamp",
+   "base": "lamp_floor_modern",
+   "guid": "0x5A5A07C1",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "lamp_floor_haight",
+   "base": "lamp_floor_modern",
+   "guid": "0x5A5A07D1",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "lamp_floor_neon",
+   "base": "lamp_floor_modern",
+   "guid": "0x5A5A07E1",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "lamp_floor_street",
+   "base": "lamp_floor_modern",
+   "guid": "0x5A5A07F1",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "lamp_wall_01",
+   "base": "lamp_wall_modern",
+   "guid": "0x5A5A0801",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "lamp_wall_02",
+   "base": "lamp_wall_modern",
+   "guid": "0x5A5A0811",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "lamp_wall_03",
+   "base": "lamp_wall_modern",
+   "guid": "0x5A5A0821",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "lamp_wall_05",
+   "base": "lamp_wall_modern",
+   "guid": "0x5A5A0831",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "lamp_wall_neon",
+   "base": "lamp_wall_modern",
+   "guid": "0x5A5A0841",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "lamp_wall_torch",
+   "base": "lamp_wall_modern",
+   "guid": "0x5A5A0851",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "lamp_wall_traditional",
+   "base": "lamp_wall_modern",
+   "guid": "0x5A5A0861",
+   "full": true,
+   "tanda": 3
+  },
+  {
+   "model": "plumbing_toilet_deco",
+   "base": "plumbing_toilet_industrial",
+   "guid": "0x5A5A0871",
+   "full": true,
+   "tanda": 4
+  },
+  {
+   "model": "plumbing_toilet_foundry",
+   "base": "plumbing_toilet_industrial",
+   "guid": "0x5A5A0881",
+   "full": true,
+   "tanda": 4
+  },
+  {
+   "model": "plumbing_toilet_hitech",
+   "base": "plumbing_toilet_industrial",
+   "guid": "0x5A5A0891",
+   "full": true,
+   "tanda": 4
+  },
+  {
+   "model": "plumbing_shower_marble",
+   "base": "plumbing_shower_hitech",
+   "guid": "0x5A5A08A1",
+   "full": true,
+   "tanda": 4
+  },
+  {
+   "model": "plumbing_shower_ornate",
+   "base": "plumbing_shower_hitech",
+   "guid": "0x5A5A08B1",
+   "full": true,
+   "tanda": 4
+  },
+  {
+   "model": "plumbing_shower_stainless",
+   "base": "plumbing_shower_hitech",
+   "guid": "0x5A5A08C1",
+   "full": true,
+   "tanda": 4
+  },
+  {
+   "model": "plumbing_bathtub_hitech_2x1",
+   "base": "plumbing_bathtub_ornate_2x1",
+   "guid": "0x5A5A08D1",
+   "full": true,
+   "tanda": 4
+  },
+  {
+   "model": "plumbing_bathtub_jettted_2x1",
+   "base": "plumbing_bathtub_ornate_2x1",
+   "guid": "0x5A5A08E1",
+   "full": true,
+   "tanda": 4
+  },
+  {
+   "model": "plumbing_hottub_2x3",
+   "base": "plumbing_hottub_japanese",
+   "guid": "0x5A5A08F1",
+   "full": true,
+   "tanda": 4
+  },
+  {
+   "model": "plumbing_sink_counter_corian",
+   "base": "plumbing_sink_counter_modern",
+   "guid": "0x5A5A0901",
+   "full": true,
+   "tanda": 4
+  },
+  {
+   "model": "plumbing_sink_counter_nightclub",
+   "base": "plumbing_sink_counter_modern",
+   "guid": "0x5A5A0911",
+   "full": true,
+   "tanda": 4
+  },
+  {
+   "model": "plumbing_sink_kitchen_x_stainless",
+   "base": "plumbing_sink_counter_modern",
+   "guid": "0x5A5A0921",
+   "full": true,
+   "tanda": 4
+  },
+  {
+   "model": "plumbing_sink_floor_filthy",
+   "base": "plumbing_sink_floor_porcelain",
+   "guid": "0x5A5A0931",
+   "full": true,
+   "tanda": 4
+  },
+  {
+   "model": "plumbing_sink_floor_foundry",
+   "base": "plumbing_sink_floor_porcelain",
+   "guid": "0x5A5A0941",
+   "full": true,
+   "tanda": 4
+  },
+  {
+   "model": "plumbing_sink_floor_ornate",
+   "base": "plumbing_sink_floor_porcelain",
+   "guid": "0x5A5A0951",
+   "full": true,
+   "tanda": 4
+  },
+  {
+   "model": "electronics_stereo_counter_boombox",
+   "base": "electronics_stereo_boombox2",
+   "guid": "0x5A5A0961",
+   "full": true,
+   "tanda": 4
+  },
+  {
+   "model": "electronics_stereo_floor_highend",
+   "base": "electronics_stereo_expensive",
+   "guid": "0x5A5A0971",
+   "full": true,
+   "tanda": 4
+  },
+  {
+   "model": "electronics_stereo_jukebox_biker",
+   "base": "electronics_stereo_jukebox",
+   "guid": "0x5A5A0981",
+   "full": true,
+   "tanda": 4
+  },
+  {
+   "model": "plant_floor_banzia",
+   "base": "plant_floor_cactus",
+   "guid": "0x5A5A0991",
+   "full": true,
+   "tanda": 5
+  },
+  {
+   "model": "plant_floor_cactus",
+   "base": "plant_floor_cactus",
+   "guid": "0x5A5A09A1",
+   "full": true,
+   "tanda": 5
+  },
+  {
+   "model": "plant_floor_fern",
+   "base": "plant_floor_cactus",
+   "guid": "0x5A5A09B1",
+   "full": true,
+   "tanda": 5
+  },
+  {
+   "model": "plant_floor_fern_2x2",
+   "base": "plant_floor_cactus",
+   "guid": "0x5A5A09C1",
+   "full": true,
+   "tanda": 5
+  },
+  {
+   "model": "plant_floor_ficus",
+   "base": "plant_floor_cactus",
+   "guid": "0x5A5A09D1",
+   "full": true,
+   "tanda": 5
+  },
+  {
+   "model": "plant_floor_flowering",
+   "base": "plant_floor_cactus",
+   "guid": "0x5A5A09E1",
+   "full": true,
+   "tanda": 5
+  },
+  {
+   "model": "plant_floor_leafy",
+   "base": "plant_floor_cactus",
+   "guid": "0x5A5A09F1",
+   "full": true,
+   "tanda": 5
+  },
+  {
+   "model": "door_biker_01",
+   "base": "door_plain",
+   "guid": "0x5A5A0A01",
+   "full": true,
+   "tanda": 5
+  },
+  {
+   "model": "door_biker_02",
+   "base": "door_plain",
+   "guid": "0x5A5A0A11",
+   "full": true,
+   "tanda": 5
+  },
+  {
+   "model": "door_copper_glass",
+   "base": "door_plain",
+   "guid": "0x5A5A0A21",
+   "full": true,
+   "tanda": 5
+  },
+  {
+   "model": "door_corrugated",
+   "base": "door_plain",
+   "guid": "0x5A5A0A31",
+   "full": true,
+   "tanda": 5
+  },
+  {
+   "model": "door_fivepanel",
+   "base": "door_plain",
+   "guid": "0x5A5A0A41",
+   "full": true,
+   "tanda": 5
+  },
+  {
+   "model": "door_gold_ornate",
+   "base": "door_plain",
+   "guid": "0x5A5A0A51",
+   "full": true,
+   "tanda": 5
+  },
+  {
+   "model": "door_industrial",
+   "base": "door_plain",
+   "guid": "0x5A5A0A61",
+   "full": true,
+   "tanda": 5
+  },
+  {
+   "model": "door_japanese",
+   "base": "door_plain",
+   "guid": "0x5A5A0A71",
+   "full": true,
+   "tanda": 5
+  },
+  {
+   "model": "door_metal_brokenwindow",
+   "base": "door_plain",
+   "guid": "0x5A5A0A81",
+   "full": true,
+   "tanda": 5
+  },
+  {
+   "model": "door_neon",
+   "base": "door_plain",
+   "guid": "0x5A5A0A91",
+   "full": true,
+   "tanda": 5
+  },
+  {
+   "model": "door_rollup",
+   "base": "door_plain",
+   "guid": "0x5A5A0AA1",
+   "full": true,
+   "tanda": 5
+  },
+  {
+   "model": "door_subwaytrain",
+   "base": "door_plain",
+   "guid": "0x5A5A0AB1",
+   "full": true,
+   "tanda": 5
+  },
+  {
+   "model": "window_biker_01",
+   "base": "window_4panemix",
+   "guid": "0x5A5A0AC1",
+   "full": true,
+   "tanda": 5
+  },
+  {
+   "model": "window_biker_02",
+   "base": "window_4panemix",
+   "guid": "0x5A5A0AD1",
+   "full": true,
+   "tanda": 5
+  },
+  {
+   "model": "window_brick_arch",
+   "base": "window_4panemix",
+   "guid": "0x5A5A0AE1",
+   "full": true,
+   "tanda": 5
+  },
+  {
+   "model": "window_highrise_gold",
+   "base": "window_4panemix",
+   "guid": "0x5A5A0AF1",
+   "full": true,
+   "tanda": 5
+  },
+  {
+   "model": "window_neon_large",
+   "base": "window_4panemix",
+   "guid": "0x5A5A0B01",
+   "full": true,
+   "tanda": 5
+  },
+  {
+   "model": "window_neon_small",
+   "base": "window_4panemix",
+   "guid": "0x5A5A0B11",
+   "full": true,
+   "tanda": 5
+  },
+  {
+   "model": "window_nightclub",
+   "base": "window_4panemix",
+   "guid": "0x5A5A0B21",
+   "full": true,
+   "tanda": 5
+  },
+  {
+   "model": "window_nightclub_tall",
+   "base": "window_4panemix",
+   "guid": "0x5A5A0B31",
+   "full": true,
+   "tanda": 5
+  },
+  {
+   "model": "window_rectangle_multipane",
+   "base": "window_4panemix",
+   "guid": "0x5A5A0B41",
+   "full": true,
+   "tanda": 5
+  },
+  {
+   "model": "window_square_standard",
+   "base": "window_4panemix",
+   "guid": "0x5A5A0B51",
+   "full": true,
+   "tanda": 5
+  },
+  {
+   "model": "window_subway",
+   "base": "window_4panemix",
+   "guid": "0x5A5A0B61",
+   "full": true,
+   "tanda": 5
+  },
+  {
+   "model": "window_warehouse",
+   "base": "window_4panemix",
+   "guid": "0x5A5A0B71",
+   "full": true,
+   "tanda": 5
+  },
+  {
+   "model": "electronics_vending_drink_dh",
+   "base": "electronics_vending_drink",
+   "guid": "0x5A5A0B81",
+   "full": true,
+   "tanda": 5
+  },
+  {
+   "model": "electronics_vending_drink_fridge",
+   "base": "electronics_vending_drink",
+   "guid": "0x5A5A0B91",
+   "full": true,
+   "tanda": 5
+  },
+  {
+   "model": "electronics_vending_drink_redbull",
+   "base": "electronics_vending_drink",
+   "guid": "0x5A5A0BA1",
+   "full": true,
+   "tanda": 5
+  },
+  {
+   "model": "electronics_vending_food",
+   "base": "electronics_vending_hotdog",
+   "guid": "0x5A5A0BB1",
+   "full": true,
+   "tanda": 5,
+   "price": 1200
+  },
+  {
+   "model": "electronics_vending_food_dh",
+   "base": "electronics_vending_hotdog",
+   "guid": "0x5A5A0BC1",
+   "full": true,
+   "tanda": 5,
+   "price": 1200
+  },
+  {
+   "model": "electronics_vending_icecream",
+   "base": "electronics_vending_hotdog",
+   "guid": "0x5A5A0BD1",
+   "full": true,
+   "tanda": 5,
+   "price": 1200
+  },
+  {
+   "model": "electronics_arcade_scifi",
+   "base": "electronics_arcade_01",
+   "guid": "0x5A5A0BE1",
+   "full": true,
+   "tanda": 5
+  },
+  {
+   "model": "drinkbar_biker",
+   "base": "drinkbar_contemporary",
+   "guid": "0x5A5A0C01",
+   "full": true,
+   "tanda": 5,
+   "texts": {
+    "es": {
+     "name": "Barra motera",
+     "desc": "Barra de bar de moteros, con su botella a mano. Traída de Los Urbz.",
+     "cat": "Barra"
+    },
+    "en-us": {
+     "name": "Biker Bar",
+     "desc": "A biker-joint bar, bottle at the ready. Brought over from The Urbz.",
+     "cat": "Bar"
+    },
+    "en-gb": {
+     "name": "Biker Bar",
+     "desc": "A biker-joint bar, bottle at the ready. Brought over from The Urbz.",
+     "cat": "Bar"
+    }
+   }
+  },
+  {
+   "model": "drinkbar_tapioca",
+   "base": "drinkbar_contemporary",
+   "guid": "0x5A5A0C11",
+   "full": true,
+   "tanda": 5,
+   "texts": {
+    "es": {
+     "name": "Barra de té de burbujas",
+     "desc": "Barra de un local de té con perlas de tapioca. Traída de Los Urbz.",
+     "cat": "Barra"
+    },
+    "en-us": {
+     "name": "Bubble Tea Bar",
+     "desc": "The bar of a tapioca tea shop. Brought over from The Urbz.",
+     "cat": "Bar"
+    },
+    "en-gb": {
+     "name": "Bubble Tea Bar",
+     "desc": "The bar of a tapioca tea shop. Brought over from The Urbz.",
+     "cat": "Bar"
+    }
+   }
+  },
+  {
+   "model": "drinkbar_wiseguy",
+   "base": "drinkbar_contemporary",
+   "guid": "0x5A5A0C21",
+   "full": true,
+   "tanda": 5,
+   "texts": {
+    "es": {
+     "name": "Barra de los capos",
+     "desc": "Barra de un club de mafiosos de toda la vida. Traída de Los Urbz.",
+     "cat": "Barra"
+    },
+    "en-us": {
+     "name": "Wiseguy Bar",
+     "desc": "The bar of an old-school wiseguys' club. Brought over from The Urbz.",
+     "cat": "Bar"
+    },
+    "en-gb": {
+     "name": "Wiseguy Bar",
+     "desc": "The bar of an old-school wiseguys' club. Brought over from The Urbz.",
+     "cat": "Bar"
+    }
+   }
+  },
+  {
+   "model": "electronics_wall_tv_gold",
+   "base": "electronics_tv_plasma_1x3",
+   "guid": "0x5A5A0C31",
+   "full": true,
+   "tanda": 5
+  },
+  {
+   "model": "lamp_floor_barrel",
+   "base": "lamp_floor_expensive",
+   "guid": "0x5A5A0C41",
+   "full": true,
+   "tanda": 5
+  },
+  {
+   "model": "lamp_floor_flame_cannon",
+   "base": "lamp_floor_boom",
+   "guid": "0x5A5A0C51",
+   "full": true,
+   "tanda": 5
+  },
+  {
+   "model": "rug_japanese",
+   "base": "rug_expensive",
+   "guid": "0x5A5A0C61",
+   "full": true,
+   "tanda": 5
+  },
+  {
+   "model": "rug_leopard",
+   "base": "rug_expensive",
+   "guid": "0x5A5A0C71",
+   "full": true,
+   "tanda": 5
+  },
+  {
+   "model": "trashcan_chimney",
+   "base": "trashcan_interior_stainless",
+   "guid": "0x5A5A0C81",
+   "full": true,
+   "tanda": 5
+  },
+  {
+   "model": "trashcan_public_square",
+   "base": "trashcan_interior_stainless",
+   "guid": "0x5A5A0C91",
+   "full": true,
+   "tanda": 5
+  },
+  {
+   "model": "appliance_fridge_glass",
+   "base": "refrigerator_modern",
+   "guid": "0x5A5A0CA1",
+   "full": true,
+   "tanda": 5
+  },
+  {
+   "model": "appliance_refrigerator_x_stainless",
+   "base": "refrigerator_modern",
+   "guid": "0x5A5A0CB1",
+   "full": true,
+   "tanda": 5
+  },
+  {
+   "model": "appliance_stove_glass",
+   "base": "stove_modern",
+   "guid": "0x5A5A0CC1",
+   "full": true,
+   "tanda": 5
+  },
+  {
+   "model": "appliance_stove_x_stainless",
+   "base": "stove_modern",
+   "guid": "0x5A5A0CD1",
+   "full": true,
+   "tanda": 5
+  },
+  {
+   "model": "appliance_dishwasher_x_stainless",
+   "base": "counter_dishwasher",
+   "guid": "0x5A5A0CE1",
+   "full": true,
+   "tanda": 5
+  }
+ ],
+ "tiles": {
+  "category": 1,
+  "floor_price": 10,
+  "floors_shader_template": "floor_wood_light",
+  "walls_shader_template": "walls_house_01"
+ },
+ "cas": {
+  "categories": ["hair", "lower_body", "shoes", "facial_hair", "glasses", "upper_body"]
+ }
+}
