@@ -127,8 +127,7 @@ SettingsOverlay::SettingsOverlay(void *window, ID3D11Device *device, ID3D11Devic
     D3D11_DEPTH_STENCIL_DESC depth{};depth.DepthFunc=D3D11_COMPARISON_ALWAYS;
     check(device->CreateDepthStencilState(&depth,&p.depth),"Create output depth state");
     IMGUI_CHECKVERSION();p.gui=ImGui::CreateContext();ImGui::SetCurrentContext(p.gui);ImGui::GetIO().IniFilename=nullptr;
-    ImFontConfig font; font.SizePixels=18.0f;
-    ImGui::GetIO().Fonts->AddFontDefault(&font);
+    settings_ui::load_menu_font(18.0f);
     ImGui::GetIO().ConfigFlags|=ImGuiConfigFlags_NavEnableKeyboard|ImGuiConfigFlags_NavEnableGamepad;
     p.base=settings_ui::initialize_style();
     if (!(p.win32_initialized=ImGui_ImplWin32_Init(p.window)) || !(p.dx11_initialized=ImGui_ImplDX11_Init(device,context))) throw psprecomp::Error("Cannot initialize settings overlay");

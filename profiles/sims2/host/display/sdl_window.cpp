@@ -315,9 +315,7 @@ NativeWindow::NativeWindow(bool visible, gpu::NativeRenderer *renderer, bool hid
     auto &io = ImGui::GetIO();
     io.IniFilename = nullptr;
     io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard | ImGuiConfigFlags_NavEnableGamepad;
-    ImFontConfig font;
-    font.SizePixels = 18;
-    io.Fonts->AddFontDefault(&font);
+    settings_ui::load_menu_font(18.0f);
     p.base = settings_ui::initialize_style();
     check(ImGui_ImplSDL3_InitForSDLGPU(p.window), "Initialize SDL settings input");
     p.platform = true;

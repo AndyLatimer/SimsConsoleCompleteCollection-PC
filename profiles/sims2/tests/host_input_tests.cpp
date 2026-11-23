@@ -1,6 +1,7 @@
 #include "ctrl/host_input.hpp"
 #include "display/host_settings.hpp"
 #include "display/backend_selection.hpp"
+#include "display/settings_i18n.hpp"
 #include <filesystem>
 #include <iostream>
 #include <set>
@@ -92,6 +93,21 @@ int main(int argc, char **argv) {
         require(config.keys[0] == classic_keys[0] && config.gamepad[0] == default_gamepad[0] &&
                     config.mouse_sensitivity == 300,
                 "Invalid binding validation");
+        {
+            namespace ui = sims2::display::settings_ui;
+            ui::spanish = false;
+            require(std::string_view(ui::tr("Save")) == "Save", "English F1 text changed");
+            ui::spanish = true;
+            require(std::string_view(ui::tr("Save")) == "Guardar", "Spanish F1 text missing");
+            require(std::string_view(ui::tr("Mute")) == "Silenciar", "Spanish F1 label missing");
+            // Whole ImGui combo lists translate, embedded NULs included.
+            const char *modes = ui::tr("Off\0Auto\0On\0");
+            require(std::string_view(modes) == "No" && std::string_view(modes + 3) == "Autom\xC3\xA1tico",
+                    "Combo list translation broke its items");
+            require(std::string_view(ui::trc("Unbound")) == "Sin asignar", "Runtime string untranslated");
+            require(std::string_view(ui::trc("Not in the table")) == "Not in the table", "Unknown text altered");
+            ui::spanish = false;
+        }
         std::cout << "Shared input: rebinding, mouse, wheel, repeat, focus and persistence passed\n";
         return 0;
     } catch (const std::exception &e) {
