@@ -28,8 +28,14 @@ struct HostSettings {
     bool match_camera_aspect = false;
     bool vsync = true;
     unsigned stick_deadzone = 18;
-    bool right_stick_camera = false;
-    unsigned system_language = 1; // PSP IDs: English=1, French=2, Spanish=3, German=4, Italian=5
+    bool right_stick_camera = true; // modern controller profile; "Classic PSP" in F1 turns it off
+    // PSP IDs: English=1, French=2, Spanish=3, German=4, Italian=5. The European disc starts in
+    // Spanish (Spain); F1 > Display > Game language still offers the other four.
+#if defined(SIMS2_EUROPE)
+    unsigned system_language = 3;
+#else
+    unsigned system_language = 1;
+#endif
     unsigned volume = 100;
     bool muted = false;
     bool show_performance = false;

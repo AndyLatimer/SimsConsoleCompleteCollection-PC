@@ -39,7 +39,7 @@ float effective_render_scale(const HostSettings &settings,unsigned output_height
     return settings.render_percent?std::clamp(float(output_height)*settings.render_percent/(100*272),0.5f,16.0f):float(settings.render_scale);
 }
 HostSettings validated_settings(HostSettings settings) {
-    if (settings.system_language < 1 || settings.system_language > 5) settings.system_language = 1;
+    if (settings.system_language < 1 || settings.system_language > 5) settings.system_language = HostSettings{}.system_language;
 #if !defined(SIMS2_EUROPE)
     settings.system_language = 1; // Preserve the USA profile's English-only behavior.
 #endif
@@ -109,6 +109,12 @@ HostSettings load_host_settings(const std::filesystem::path &path) {
                 if(key.starts_with("pad_")&&index<result.input.gamepad.size())number(value,result.input.gamepad[index]);
             }
         }
+        else if(key.starts_with("padalt_")){
+            unsigned index{};if(number(key.substr(7),index)&&index<result.input.gamepad_alt.size())number(value,result.input.gamepad_alt[index]);
+        }
+        else if(key=="trigger_threshold")number(value,result.input.trigger_threshold);
+        else if(key=="lightbar")boolean(value,result.input.pad_lightbar);
+        else if(key=="rumble")boolean(value,result.input.pad_rumble);
         else if(key=="system_language")number(value,result.system_language);
         else if(key=="controller_labels")number(value,result.input.controller_labels);
         else if(key=="camera_threshold")number(value,result.input.camera_threshold);
@@ -183,7 +189,9 @@ bool save_host_settings(const std::filesystem::path &path, HostSettings settings
             <<"\nmouse_pulse_ms="<<settings.input.mouse_pulse_ms<<"\nmenu_repeat_ms="<<settings.input.menu_repeat_ms
             <<"\nwheel_up="<<settings.input.wheel_up<<"\nwheel_down="<<settings.input.wheel_down
             <<"\nmouse_camera="<<settings.input.mouse_camera<<"\ninvert_camera="<<settings.input.invert_camera
-            <<"\ninput_hints="<<settings.input.input_hints<<'\n';
+            <<"\ninput_hints="<<settings.input.input_hints<<"\ntrigger_threshold="<<settings.input.trigger_threshold
+            <<"\nlightbar="<<settings.input.pad_lightbar<<"\nrumble="<<settings.input.pad_rumble<<'\n';
+        for(unsigned i=0;i<settings.input.gamepad_alt.size();++i)output<<"padalt_"<<i<<'='<<settings.input.gamepad_alt[i]<<'\n';
         output.close();
         if (!output) throw std::runtime_error("Cannot write settings file");
 #if defined(_WIN32)

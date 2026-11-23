@@ -413,18 +413,52 @@ struct SettingsMenu : FrameHistory {
                     ImGui::SeparatorText("Controller button bindings");
                     int labels = int(draft.input.controller_labels);
                     if (ImGui::Combo("Controller labels", &labels,
-                                     "Xbox / Steam Deck\0PlayStation\0Nintendo\0Physical positions\0"))
+                                     "Xbox / Steam Deck\0PlayStation\0Nintendo\0Physical positions\0"
+                                     "Automatic (connected controller)\0"))
                         draft.input.controller_labels = unsigned(labels);
                     auto pad_names = ctrl::controller_names(draft.input.controller_labels);
-                    if (ImGui::Button("Default controller"))
+                    if (ImGui::Button("Modern controller")) {
                         draft.input.gamepad = ctrl::default_gamepad;
-                    for (unsigned i = 0; i < 12; ++i) {
-                        ImGui::PushID(100 + int(i));
-                        int button = int(draft.input.gamepad[i]);
-                        if (ImGui::Combo(ctrl::action_names[i], &button, pad_names, 15))
-                            draft.input.gamepad[i] = unsigned(button);
-                        ImGui::PopID();
+                        draft.input.gamepad_alt = ctrl::modern_gamepad_alt;
+                        draft.right_stick_camera = true;
                     }
+                    ImGui::SameLine();
+                    if (ImGui::Button("Classic PSP")) {
+                        draft.input.gamepad = ctrl::default_gamepad;
+                        draft.input.gamepad_alt = ctrl::classic_gamepad_alt;
+                        draft.right_stick_camera = false;
+                    }
+                    note("Modern: right stick turns the camera; L2/R2 repeat L1/R1 and the touchpad "
+                         "click is Select. Classic PSP: only the original buttons.");
+                    if (ImGui::BeginTable("padbindings", 3, ImGuiTableFlags_SizingStretchProp)) {
+                        ImGui::TableSetupColumn("Action");
+                        ImGui::TableSetupColumn("Button");
+                        ImGui::TableSetupColumn("Also");
+                        ImGui::TableHeadersRow();
+                        for (unsigned i = 0; i < 12; ++i) {
+                            ImGui::PushID(100 + int(i));
+                            ImGui::TableNextRow();
+                            ImGui::TableNextColumn();
+                            ImGui::TextUnformatted(ctrl::action_names[i]);
+                            ImGui::TableNextColumn();
+                            ImGui::SetNextItemWidth(-1);
+                            int button = int(draft.input.gamepad[i]);
+                            if (ImGui::Combo("##primary", &button, pad_names, ctrl::PadSourceCount))
+                                draft.input.gamepad[i] = unsigned(button);
+                            ImGui::TableNextColumn();
+                            ImGui::SetNextItemWidth(-1);
+                            int alternate = int(draft.input.gamepad_alt[i]);
+                            if (ImGui::Combo("##alternate", &alternate, pad_names, ctrl::PadSourceCount))
+                                draft.input.gamepad_alt[i] = unsigned(alternate);
+                            ImGui::PopID();
+                        }
+                        ImGui::EndTable();
+                    }
+                    int trigger = int(draft.input.trigger_threshold);
+                    if (ImGui::SliderInt("L2/R2 press point", &trigger, 5, 95, "%d %%"))
+                        draft.input.trigger_threshold = unsigned(trigger);
+                    ImGui::Checkbox("Light bar (DualSense / DualShock 4)", &draft.input.pad_lightbar);
+                    ImGui::Checkbox("Vibrate when a controller connects", &draft.input.pad_rumble);
                     for (unsigned i = 0; i < 2; ++i) {
                         auto &binding = i ? draft.input.wheel_down : draft.input.wheel_up;
                         int action = int(binding);

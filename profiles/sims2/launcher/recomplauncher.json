@@ -67,12 +67,12 @@
         "host/show_performance": "0",
         "host/volume": "100",
         "host/muted": "0",
-        "host/right_stick_camera": "0",
+        "host/right_stick_camera": "1",
         "host/stick_deadzone": "18",
         "host/mouse_camera": "1",
         "host/invert_camera": "0",
         "host/input_hints": "0",
-        "host/controller_labels": "0"
+        "host/controller_labels": "4"
       }
     }
   ],
@@ -572,7 +572,7 @@
         }
       ],
       "defaults": {
-        "host/right_stick_camera": "0"
+        "host/right_stick_camera": "1"
       }
     },
     {
@@ -705,6 +705,12 @@
       "help": "Button labels in host hints and settings.",
       "choices": [
         {
+          "label": "Automatic (connected controller)",
+          "set": {
+            "host/controller_labels": "4"
+          }
+        },
+        {
           "label": "Xbox / Steam Deck",
           "set": {
             "host/controller_labels": "0"
@@ -730,7 +736,7 @@
         }
       ],
       "defaults": {
-        "host/controller_labels": "0"
+        "host/controller_labels": "4"
       }
     }
   ]

@@ -22,6 +22,8 @@ int main() {
         settings.aspect=AspectMode::Ultrawide;settings.match_camera_aspect=true;settings.filter=OutputFilter::Linear;
         settings.fps_cap=144;settings.anisotropy=16;settings.render_percent=125;settings.hdr=HdrMode::Auto;settings.paper_white=240;settings.peak_nits=900;settings.stick_deadzone=25;settings.right_stick_camera=true;
         settings.muted=true;settings.vsync=false;settings.show_performance=true;
+        settings.input.gamepad_alt[sims2::ctrl::Square]=sims2::ctrl::PadR2;settings.input.trigger_threshold=60;
+        settings.input.pad_lightbar=false;settings.input.pad_rumble=false;settings.input.controller_labels=1;
         std::string error;require(save_host_settings(path,settings,error),"Save settings failed");
         require(load_host_settings(path)==settings,"Settings did not round trip");
         {std::ofstream out(path);out<<"width=bad\nheight=999999\nvolume=-1\naspect=999\nrender_scale=999\n";}
