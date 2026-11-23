@@ -7,6 +7,7 @@
 #include <string>
 #include <vector>
 #include <cstdlib>
+#include <cwctype>
 #include "display/backend_selection.hpp"
 #include "display/disc_region.hpp"
 
@@ -28,6 +29,32 @@ int fail(const std::wstring &message) {
 }
 }
 
+// The Sims Console Complete Collection starts the game with no arguments. The prepared files
+// live in <exe>/game (setup's --output-dir); the disc is named by game/disc.path (one UTF-8
+// line) or is the first .iso in game/ or next to the executable.
+std::filesystem::path collection_disc(const std::filesystem::path &folder) {
+    std::error_code error;
+    if (std::ifstream file(folder / L"game" / L"disc.path"); file) {
+        std::string line;
+        std::getline(file, line);
+        while (!line.empty() && (line.back() == '\r' || line.back() == ' ')) line.pop_back();
+        if (line.size() >= 3 && line.compare(0, 3, "\xEF\xBB\xBF") == 0) line.erase(0, 3);
+        if (!line.empty()) {
+            const auto disc = std::filesystem::path(std::u8string(line.begin(), line.end()));
+            if (std::filesystem::is_regular_file(disc, error)) return disc;
+        }
+    }
+    for (const auto &directory : {folder / L"game", folder}) {
+        for (std::filesystem::directory_iterator it(directory, error), end; !error && it != end; it.increment(error)) {
+            auto extension = it->path().extension().wstring();
+            for (auto &c : extension) c = wchar_t(towlower(c));
+            if (extension == L".iso" && it->is_regular_file(error)) return it->path();
+        }
+        error.clear();
+    }
+    return {};
+}
+
 int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
     wchar_t module[32768]{};
     if (!GetModuleFileNameW(nullptr, module, 32768)) return fail(L"Cannot locate the game folder.");
@@ -35,6 +62,22 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
     int argc = 0;
     auto argv = CommandLineToArgvW(GetCommandLineW(), &argc);
     if (!argv) return fail(L"Cannot read the launch arguments.");
+    // No arguments: resolve the collection layout into the usual BOOT.BIN + ISO pair.
+    std::vector<std::wstring> resolved;
+    std::vector<wchar_t *> resolved_argv;
+    if (argc == 1) {
+        const auto boot = folder / L"game" / L"PSP_GAME" / L"SYSDIR" / L"BOOT.BIN";
+        const auto disc = collection_disc(folder);
+        if (!disc.empty()) {
+            resolved = {argv[0], boot.wstring(), disc.wstring()};
+            for (auto &value : resolved) resolved_argv.push_back(value.data());
+            LocalFree(argv);
+            argv = static_cast<LPWSTR *>(LocalAlloc(LMEM_FIXED, sizeof(LPWSTR) * resolved_argv.size()));
+            if (!argv) return fail(L"Cannot read the launch arguments.");
+            for (std::size_t i = 0; i < resolved_argv.size(); ++i) argv[i] = resolved_argv[i];
+            argc = int(resolved_argv.size());
+        }
+    }
     using sims2::display::GraphicsBackend;
 #if defined(SIMS2_PRIMARY_VULKAN)
     constexpr auto primary=GraphicsBackend::Vulkan;
@@ -84,7 +127,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
     }
     if (argc != 3) {
         LocalFree(argv);
-        return fail(L"Start The Sims 2 PSP from RecompLauncher and select your supported USA ULUS-10031 or Europe ULES-00211 ISO.");
+        return fail(L"Start The Sims 2 PSP from RecompLauncher or The Sims Console Complete Collection, or put your supported USA ULUS-10031 or Europe ULES-00211 ISO in the game folder (or its path in game/disc.path).");
     }
     if (!prepared) {
         LocalFree(argv);
