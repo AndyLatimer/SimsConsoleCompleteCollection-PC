@@ -38,7 +38,17 @@ Objetivo: edición europea ULES-00211 en castellano, DualSense y entrada
      pulso de vibración al conectar (opcionales). Hotplug ya existía.
    - Steam Input: varios mandos se fusionan por OR → sin dobles pulsaciones.
 2. EU arranca en castellano por defecto (USA sigue en inglés).
-3. Tests de host: 52/52 OK (EU, D3D11, sin etiqueta gpu).
+3. Menú F1 en castellano (commit 9d9a348): `tools/i18n/f1_es.py` (tabla) +
+   `gen_f1_i18n.py` (envuelve literales en `tr()`, genera `settings_i18n.hpp`;
+   idempotente). Fuente Segoe UI en Windows. Al añadir texto al F1: añadir la
+   traducción a la tabla y volver a ejecutar el generador.
+4. `sims2.exe` sin argumentos (commit 8defff7): usa `game/PSP_GAME/SYSDIR/BOOT.BIN`
+   y la ISO de `game/disc.path` o el primer `.iso` de `game/` o de la carpeta del exe.
+   Compila; sin probar hasta tener la ISO.
+5. Tests de host: 52/52 OK (EU, D3D11), incluidos los nuevos de mando y traducción.
+
+Ojo: la herramienta Bash se come las barras invertidas en heredocs; escribir los
+scripts con backslashes con Write, no con `cat <<EOF`.
 
 ## Pendiente (orden)
 
@@ -47,9 +57,8 @@ Objetivo: edición europea ULES-00211 en castellano, DualSense y entrada
 3. Prueba con DualSense real (USB y BT) — necesita al usuario.
 4. Integración en el launcher Godot (`TheSimsConsoleCompleteCollection/Launcher`):
    manifiesto nuevo `sims2psp.json`, sin tocar los otros cinco juegos.
-5. Menú F1 en castellano (ahora en inglés).
-6. Pack de texturas HD: estudiar el formato de Grip-hearttin (no redistribuir).
-7. Matriz de pruebas de campaña (ver `docs/PRUEBAS.md` cuando exista).
+5. Pack de texturas HD: estudiar el formato de Grip-hearttin (no redistribuir).
+6. Matriz de pruebas de campaña (ver `docs/PRUEBAS.md` cuando exista).
 
 ## Reglas
 
