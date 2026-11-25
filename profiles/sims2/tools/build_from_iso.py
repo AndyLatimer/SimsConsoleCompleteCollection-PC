@@ -273,6 +273,8 @@ def main():
             for name in ("sims2_probe.exe", "sims2.exe", "SDL3.dll", "avcodec-61.dll", "avutil-59.dll"):
                 shutil.copy2(probe.parent / name, install / name)
             prepare(iso, False, install / "game", report_dir=workspace / "analysis")
+            # sims2.exe started with no arguments (collection launcher) reads the disc from here.
+            (install / "game/disc.path").write_text(str(Path(iso).resolve()) + "\n", encoding="utf-8")
         else:
             run([package_python, PROFILE / "tools/package_local.py", "--probe", probe,
                  "--region", "EUROPE" if identity["disc_id"]=="ULES-00211" else "USA",

@@ -25,7 +25,9 @@ Objetivo: edición europea ULES-00211 en castellano, DualSense y entrada
 - `out/build_hosttests.bat` → tests de host EU/D3D11 sin disco (`out/ht-eu`).
   `HT_EXTRA=--clean-first` para recompilar limpio. Logs en `out/logs/`.
 - Juego completo: `.venv\Scripts\python.exe build.py <ISO> [--graphics D3D11|VULKAN|BOTH]`
-  → `out/sims2-from-iso/install`. **Pendiente: falta la ISO** (el usuario dirá dónde está).
+  → `out/sims2-from-iso/install`. ISO: `pgs-si2.iso` en la raíz (ULES-00211, verificada).
+  Atajo: `out/build_game.bat` (D3D11, `--runtime-only`, /MP 8): ~60 min, 494 unidades.
+  En `--runtime-only` el build escribe `install/game/disc.path` con la ruta de la ISO.
 
 ## Hecho en `definitive-es`
 
@@ -46,17 +48,35 @@ Objetivo: edición europea ULES-00211 en castellano, DualSense y entrada
    y la ISO de `game/disc.path` o el primer `.iso` de `game/` o de la carpeta del exe.
    Compila; sin probar hasta tener la ISO.
 5. Tests de host: 52/52 OK (EU, D3D11), incluidos los nuevos de mando y traducción.
+6. Primer build completo (24-nov, 38 min, comprobación de arranque OK). Verificado 25-nov:
+   - `sims2.exe` sin argumentos arranca con BOOT.BIN + ISO (desde `disc.path` o `game/*.iso`).
+   - Vídeos: 429 fotogramas de vídeo decodificados en el arranque.
+   - Castellano: con mando por script se llega a "CREAR UN SIM" / "Atrás" / "Siguiente".
+   - Rendimiento (1920x1080, render_scale 4, Native, RTX 3060 Ti) en Crear un Sim:
+     p50 16,6 ms, p99 17,2 ms, velocidad 0,995, trabajo medio 7,1 ms → 60 FPS estables.
+7. Colección: `tools/collection/package.ps1` copia `install/` a
+   `TheSimsConsoleCompleteCollection/Games/TheSims2PSP` (ISO enlazada con hardlink en
+   `game/ULES-00211.iso`, sin `disc.path`, con LEEME.txt). El launcher (editor, headless)
+   la detecta como instalada; el exe empaquetado arranca solo.
+
+Pruebas sin ventana: `sims2_probe.exe BOOT.BIN ISO --max-dispatches unlimited` con
+`SIMS2_SETTINGS_PATH`, `SIMS2_MEMSTICK` (aislado), `SIMS2_STOP_AFTER_FRAMES`,
+`SIMS2_CAPTURE_LAST_BMP`, `SIMS2_INPUT_SCRIPT="16:START;16.2:-;..."` (segundos de juego).
+Con `SIMS2_WINDOW=1 SIMS2_WINDOW_HIDDEN=1 SIMS2_MUTE=1 SIMS2_FRAME_CSV=...` va a ritmo real.
+3000 fotogramas → Crear un Sim.
 
 Ojo: la herramienta Bash se come las barras invertidas en heredocs; escribir los
 scripts con backslashes con Write, no con `cat <<EOF`.
 
 ## Pendiente (orden)
 
-1. ISO ULES-00211 → `build.py` (D3D11 primero), arranque, vídeos, castellano.
-2. Medir 60 FPS reales con F2 en Native; comprobar reloj de juego/animaciones.
-3. Prueba con DualSense real (USB y BT) — necesita al usuario.
-4. Integración en el launcher Godot (`TheSimsConsoleCompleteCollection/Launcher`):
-   manifiesto nuevo `sims2psp.json`, sin tocar los otros cinco juegos.
+1. Prueba del usuario desde el launcher: partida real (crear Sim, entrar al pueblo,
+   guardar y cargar), DualSense por USB y BT.
+2. Rendimiento dentro del pueblo (de momento solo medido en Crear un Sim).
+3. Launcher: `manifests/sims2psp.json` + arte siguen sin commit en el repo del launcher
+   (como los de Mascotas PSP) y no están en la release 1.6 de `Builds/`; eso es trabajo
+   de la sesión del launcher.
+4. Tras cada rebuild: volver a ejecutar `tools/collection/package.ps1`.
 5. Pack de texturas HD: estudiar el formato de Grip-hearttin (no redistribuir).
 6. Matriz de pruebas de campaña (ver `docs/PRUEBAS.md` cuando exista).
 
