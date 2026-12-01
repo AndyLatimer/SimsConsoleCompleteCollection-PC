@@ -167,7 +167,10 @@ void Init() {
 }  // namespace
 
 namespace sims1 {
-extern uint32_t g_language;  // src/game/language.cpp
+extern uint32_t g_language;     // src/game/language.cpp
+extern uint32_t g_fast_speed;   // src/game/qol.cpp: fast-forward button multiplier (stock 4)
+extern uint32_t g_sleep_speed;  // src/game/qol.cpp: auto fast-forward multiplier (stock 10)
+extern uint32_t g_social_gain;  // src/game/qol.cpp: % on positive social relationship deltas (stock 100)
 }
 
 // what the runtime asks of the game; strings must be set, hooks may stay null
@@ -182,7 +185,14 @@ const app::GameInfo app::kGame = {
     .images = {{"default.xbe", "Sims1"}},    // each recompiled xbe and its exe, for title launches
     // language: 0 English, 1 French, 2 German, 3 Italian, 4 Spanish (src/game/language.cpp)
     // button_glyphs: 1 PlayStation button icons, 0 the title's Xbox ones (src/common/button_glyphs.cpp)
-    .options = {{"language", nullptr, &sims1::g_language}, {"button_glyphs", nullptr, &glyphs::g_enabled}},
+    // fast_speed / sleep_speed: game-speed multipliers for the fast-forward button and the game's
+    //   own auto fast-forward (stock 4 and 10, clamped 1..40); social_gain: percent applied to
+    //   positive social relationship changes (100 = stock, clamped 100..1000) (src/game/qol.cpp)
+    .options = {{"language", nullptr, &sims1::g_language},
+                {"button_glyphs", nullptr, &glyphs::g_enabled},
+                {"fast_speed", nullptr, &sims1::g_fast_speed},
+                {"sleep_speed", nullptr, &sims1::g_sleep_speed},
+                {"social_gain", nullptr, &sims1::g_social_gain}},
     .load = nullptr,                         // reads more from the settings file's toml::table
     .save = nullptr,                         // writes more into it
     .init = &Init,                           // after the settings load, before the window and boot: 4:3

@@ -281,3 +281,16 @@ XPP_MemoryUnitType          = 0x1E6CE0
 at = 0x0001135B
 call = "Sims1SetLanguage"
 after = true
+
+# social relationship gains: the VM Relationship primitive's one score write - value, index and the
+# other Sim's id are on the stack, the relationship manager in edi - just before `call [eax+0x14]`
+# (SetVar, sub_0010EAF0); src/game/qol.cpp rescales a positive change of variable 0 by social_gain
+[[hook]]
+at = 0x001076AC
+call = "Sims1SocialGain"
+
+# the same for the newer Relationship primitive (opcode 0x1A, handler 0x10C620): its one write is
+# `call [eax+0x14]` at 0x10CB13 with (id, index, value) pushed and the manager in edi
+[[hook]]
+at = 0x0010CB13
+call = "Sims1SocialGain"

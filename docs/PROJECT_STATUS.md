@@ -72,8 +72,23 @@ Iconos PlayStation (6-nov): los botones A/B/X/Y son cuatro texturas P8 32x32 (ha
 `Extension::Decoded` reciba los píxeles sin `const` (`sdk/runtime/gpu/ext.h`, segundo cambio al SDK).
 Comprobado ✕ y ○ en ejecución; □ y △ solo por la geometría. Gatillos y Black/White no se vieron.
 
-Próxima acción: registrar arranque hasta casa y ciclo guardar/cargar.
-No se afirma que el juego sea jugable o esté traducido.
+Actualización 15-nov-2026: el usuario confirma que el juego es perfectamente jugable, con una
+partida de varias horas (los registros del 7-8 de noviembre muestran sesiones largas con
+guardar/cargar y salida limpia). Mejoras de juego añadidas a petición suya (`docs/qol.md`,
+`src/game/qol.cpp`, compiladas en release con arranque verificado, pendientes de probar en
+partida):
+- `fast_speed` (por defecto 10, original 4): multiplicador del botón de avance rápido. La tabla
+  de velocidades del reloj de simulación es `sub_0004D430` (0→1×, −1→0.5×, −2→4× botón,
+  −3→10× avance automático al dormir); el hook la sustituye con los valores del ajuste.
+- `sleep_speed` (por defecto 20, original 10): el avance rápido automático.
+- `social_gain` (por defecto 200 %): las subidas de relación de las acciones sociales se
+  multiplican. `[[hook]]` en la única escritura de la puntuación del primitivo Relationship del
+  VM (`0x1076AC` → `SetVar` del gestor en `[person+0xC]`); bajadas, decaimiento diario y
+  carga de partida quedan intactos.
+`SIMS1_NO_FASTSPEED=1` / `SIMS1_NO_SOCIALGAIN=1` desactivan cada uno sin recompilar.
+
+Próxima acción: probar en la partida del usuario el avance rápido (más veloz) y una interacción
+social (el registro debe mostrar `social: +N -> +M`).
 
 Registros locales en `out/audit/`: `data-tests.log`, `readiness.json`,
 `configure-game-debug.log`, `configure-game-release.log` y `build-game-debug.log`.
