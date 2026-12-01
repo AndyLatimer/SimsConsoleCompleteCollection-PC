@@ -321,6 +321,8 @@ bool ReadGameFile(const std::string& xbox_path, std::vector<uint8_t>& out) {
     return true;
 }
 
+FileTransferHook g_file_transfer_hook = nullptr;
+
 // exports
 
 KERNEL_EXPORT(190, NtCreateFile, 9) {
@@ -481,6 +483,7 @@ static uint32_t Transfer(const Args& a, bool write, uint32_t pages) {
     ResetEvent(*f);
     std::lock_guard<std::mutex> lock(f->io);
     uint64_t pos = Offset(*f, off);
+    if (f->fp && g_file_transfer_hook) g_file_transfer_hook(f->xbox, f->host, write, pos, len);
     if (f->fp) Seek(f->fp, pos);
     uint32_t n = 0;
     while (n < len) {
@@ -493,6 +496,10 @@ static uint32_t Transfer(const Args& a, bool write, uint32_t pages) {
         if (done < chunk) break;
     }
     f->pos = pos + n;
+    if (write && f->fp && g_file_transfer_hook) std::fflush(f->fp);  // the hook may open the file again
+    static const bool trace = [] { const char* v = std::getenv("XBE_SAVETRACE"); return v && v[0] && v[0] != '0'; }();
+    if (trace && f->fp && f->xbox.find("SaveGame") != std::string::npos)
+        LOGI("savetrace: %s %s off %llX len %X", write ? "W" : "R", f->xbox.c_str(), (unsigned long long)pos, n);
     if (write && n < len) return Finish(*f, 0xC000007F, n, event, apc, apc_ctx, iosb);  // disk full
     if (!write && len && !n) return Finish(*f, kEndOfFile, 0, event, apc, apc_ctx, iosb);
     return Finish(*f, kSuccess, n, event, apc, apc_ctx, iosb);

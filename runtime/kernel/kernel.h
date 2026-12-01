@@ -1,5 +1,6 @@
 #pragma once
 #include <array>
+#include <filesystem>
 #include <atomic>
 #include <condition_variable>
 #include <cstdint>
@@ -225,5 +226,12 @@ const char* OrdinalName(uint32_t ordinal);  // public name, "?" past the table
 // guest kernel variables updated by the host
 extern uint32_t g_tick_count_va;
 extern uint32_t g_launch_data_page_va;
+
+// Run before every read or write of a host file, under that handle's lock and before it seeks: a game may
+// rewrite parts of the file through its own handle (save slots swapped in, src/game_*/hooks.cpp). Writes
+// are flushed when it is set, so no other handle holds stale bytes. xbox is the guest path, host the file.
+using FileTransferHook = void (*)(const std::string& xbox, const std::filesystem::path& host, bool write,
+                                  uint64_t pos, uint32_t len);
+extern FileTransferHook g_file_transfer_hook;
 
 }  // namespace kernel

@@ -39,6 +39,40 @@ constexpr UINT kApplyDisplay = WM_APP + 1, kOpenWindow = WM_APP + 2;
 bool g_mode_changed = false;
 bool g_apply_posted = false;  // a display apply is waiting in the queue or running
 
+// guest RAM (runs of u32 va, u32 size, bytes): the image and the contiguous 64 MB, where the title's heaps live
+void WriteGuestRam(const wchar_t* path) {
+    if (!kernel::g_base) return;
+    HANDLE g = CreateFileW(path, GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (g == INVALID_HANDLE_VALUE) return;
+    auto run = [&](uint32_t lo, uint32_t hi) {
+        for (uint32_t va = lo; va < hi;) {
+            if (!mem::IsCommitted(va)) { va += mem::kPage; continue; }
+            uint32_t end = va;
+            while (end < hi && mem::IsCommitted(end)) end += mem::kPage;
+            uint32_t hdr[2] = {va, end - va};
+            DWORD w;
+            WriteFile(g, hdr, 8, &w, nullptr);
+            WriteFile(g, kernel::g_base + va, end - va, &w, nullptr);
+            va = end;
+        }
+    };
+    run(mem::kUserLow, 0x01000000);
+    run(mem::kContiguousBase, mem::kContiguousBase + mem::kPhysicalSize);
+    CloseHandle(g);
+}
+
+// CrashDumps beside the exe, created; `name` gets the game name and the local time, then `ext`
+std::filesystem::path DumpPath(const wchar_t* ext) {
+    auto dir = ExeDir() / "CrashDumps";
+    CreateDirectoryW(dir.c_str(), nullptr);
+    SYSTEMTIME t;
+    GetLocalTime(&t);
+    wchar_t name[80];
+    swprintf(name, 80, L"%ls.%04u.%02u.%02u_%02u.%02u.%02u%ls", kGame.name, t.wYear, t.wMonth, t.wDay, t.wHour,
+             t.wMinute, t.wSecond, ext);
+    return dir / name;
+}
+
 // crash dump in CrashDumps beside the exe
 LONG WINAPI WriteCrashDump(EXCEPTION_POINTERS* e) {
     // the dump holds no guest memory: the guest registers and return addresses go to the log
@@ -52,14 +86,8 @@ LONG WINAPI WriteCrashDump(EXCEPTION_POINTERS* e) {
         }
         kernel::LogGuestStack(*t->ctx, 256);
     }
-    auto dir = ExeDir() / "CrashDumps";
-    CreateDirectoryW(dir.c_str(), nullptr);
-    SYSTEMTIME t;
-    GetLocalTime(&t);
-    wchar_t name[64];
-    swprintf(name, 64, L"%ls.%04u.%02u.%02u_%02u.%02u.%02u.dmp", kGame.name, t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute,
-             t.wSecond);
-    HANDLE f = CreateFileW((dir / name).c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+    auto path = DumpPath(L".dmp");
+    HANDLE f = CreateFileW(path.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
     if (f == INVALID_HANDLE_VALUE) return EXCEPTION_CONTINUE_SEARCH;
     MINIDUMP_EXCEPTION_INFORMATION info{GetCurrentThreadId(), e, FALSE};
     MiniDumpWriteDump(GetCurrentProcess(), GetCurrentProcessId(), f,
@@ -67,31 +95,12 @@ LONG WINAPI WriteCrashDump(EXCEPTION_POINTERS* e) {
                                     MiniDumpWithUnloadedModules | MiniDumpWithIndirectlyReferencedMemory),
                       e ? &info : nullptr, nullptr, nullptr);
     CloseHandle(f);
-    // guest RAM beside it (.guest: runs of u32 va, u32 size, bytes): the image and the contiguous
-    // 64 MB, where the title's heaps live
-    wcscat_s(name, L".guest");
-    HANDLE g = CreateFileW((dir / name).c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
-    if (g != INVALID_HANDLE_VALUE && kernel::g_base) {
-        auto run = [&](uint32_t lo, uint32_t hi) {
-            for (uint32_t va = lo; va < hi;) {
-                if (!mem::IsCommitted(va)) { va += mem::kPage; continue; }
-                uint32_t end = va;
-                while (end < hi && mem::IsCommitted(end)) end += mem::kPage;
-                uint32_t hdr[2] = {va, end - va};
-                DWORD w;
-                WriteFile(g, hdr, 8, &w, nullptr);
-                WriteFile(g, kernel::g_base + va, end - va, &w, nullptr);
-                va = end;
-            }
-        };
-        run(mem::kUserLow, 0x01000000);
-        run(mem::kContiguousBase, mem::kContiguousBase + mem::kPhysicalSize);
-        CloseHandle(g);
-    }
+    WriteGuestRam((path.wstring() + L".guest").c_str());
     logx::Flush();
     return EXCEPTION_CONTINUE_SEARCH;
 }
 
+// F3: guest stacks to the log, a GPU frame capture and the guest RAM to CrashDumps (the game keeps running)
 void DumpThreads() {
     gpu::g_capture = true;
     for (auto& t : kernel::Threads())
@@ -99,6 +108,10 @@ void DumpThreads() {
             LOGI("thread %X", t->id);
             kernel::LogGuestStack(*t->ctx, 32);
         }
+    auto path = DumpPath(L".guest");
+    WriteGuestRam(path.c_str());
+    LOGI("guest RAM: %ls", path.c_str());
+    logx::Flush();
 }
 
 // window thread only
