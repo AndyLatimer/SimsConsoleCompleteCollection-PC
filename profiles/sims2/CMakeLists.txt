@@ -238,7 +238,7 @@ if(PSPRECOMP_BUILD_PROFILE_TESTS)
         add_test(NAME sims2_launcher_regions COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/launcher_manifest_tests.py")
     endif()
     foreach(name IN ITEMS startup_hle early_kernel umd io rtc module sync ge ge_state display
-                          fixed_pool module_manager priority audio sas ctrl interrupt mpeg color savedata savedata_dialog atrac texture_decode volatile_memory framebuffer_pixels)
+                          fixed_pool module_manager priority audio sas ctrl interrupt mpeg color savedata savedata_dialog atrac texture_decode texture_mips volatile_memory framebuffer_pixels)
         add_executable(sims2_${name}_tests tests/${name}_tests.cpp)
         target_link_libraries(sims2_${name}_tests PRIVATE sims2_kernel)
         if(WIN32)

@@ -161,6 +161,8 @@ NativeWindow::NativeWindow(bool visible, gpu::NativeRenderer *renderer, bool hid
     if(p.visible)ShowWindow(p.window, SW_SHOW);
 }
 NativeWindow::~NativeWindow() {
+    // The overlay releases resources of the shared D3D11 context.
+    if (impl_->renderer) try { impl_->renderer->synchronize(); } catch (...) {}
     if (impl_->profile) std::cerr << "[profile] framebuffer_conversion_ms=" << impl_->conversion_ns / 1000000.0 << " scaled_presentations=" << impl_->scaled_presentations << " output_presentations=" << presented_frames() << '\n';
     if (impl_->paced) std::cerr << "[pacing] frames=" << impl_->frames << " sync_calls=" << impl_->paced_frames << " late_over_2ms=" << impl_->late_2ms
         << " late_over_frame=" << impl_->late_frame << " max_late_us=" << impl_->max_late_us
@@ -186,10 +188,10 @@ void NativeWindow::set_audio_control(std::function<void(float)> control) {
     if(impl_->audio_control)impl_->audio_control(impl_->settings.muted?0.0f:float(impl_->settings.volume)/100);
 }
 void NativeWindow::apply_settings(HostSettings settings) {
-    auto &p=*impl_;settings=validated_settings(settings);const auto previous=p.settings;
+    auto &p=*impl_;if(p.renderer)p.renderer->synchronize();settings=validated_settings(settings);const auto previous=p.settings;
     if(p.gamepad){p.gamepad->set_options(settings.stick_deadzone,settings.right_stick_camera);p.gamepad->set_input_options(settings.input);}
     p.host_input.release();
-    if(p.renderer){p.renderer->set_anisotropy(settings.anisotropy);if(!settings.render_percent)p.renderer->set_render_scale(float(settings.render_scale));}
+    if(p.renderer){p.renderer->set_anisotropy(settings.anisotropy);p.renderer->set_msaa(settings.msaa);p.renderer->set_mipmaps(settings.mipmaps);if(!settings.render_percent)p.renderer->set_render_scale(float(settings.render_scale));}
     if(settings.fps_cap!=previous.fps_cap)p.limiter.reset();
     if(p.overlay && (settings.mode!=previous.mode || settings.width!=previous.width || settings.height!=previous.height))p.overlay->leave_fullscreen();
     p.settings=settings;
@@ -229,6 +231,7 @@ void NativeWindow::capture(const std::string &path) const {
     if (!out) throw psprecomp::Error("Cannot write framebuffer capture");
 }
 std::optional<std::string> NativeWindow::select_savedata(std::uint32_t mode, const std::vector<std::string> &slots) {
+    if (impl_->renderer) impl_->renderer->synchronize();
     impl_->host_input.release();impl_->wheel=0;
     if (!impl_->window) throw psprecomp::Error("Savedata selection requires a visible window");
     const auto verb = mode == 2u || mode == 4u ? "Load" : mode == 6u ? "Delete" : "Save to";
@@ -256,6 +259,8 @@ std::optional<std::string> NativeWindow::select_savedata(std::uint32_t mode, con
 bool NativeWindow::present(const psprecomp::GuestMemory &memory, const Display::Framebuffer &frame,
     std::uint64_t now_us, ctrl::Controller &controller) {
     auto &p = *impl_;
+    // The settings overlay shares the renderer's D3D11 context.
+    if (p.renderer) p.renderer->synchronize();
     MSG message{};
     while (PeekMessageW(&message, nullptr, 0, 0, PM_REMOVE)) { TranslateMessage(&message); DispatchMessageW(&message); }
     if (p.closed) return false;

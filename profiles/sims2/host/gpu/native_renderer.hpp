@@ -1,6 +1,7 @@
 #pragma once
 #include "gpu/ge_state.hpp"
 #include <memory>
+#include <string>
 struct ID3D11Device;
 struct ID3D11DeviceContext;
 struct ID3D11ShaderResourceView;
@@ -11,7 +12,11 @@ class NativeRenderer {
 public:
     explicit NativeRenderer(bool warp = false);
     ~NativeRenderer();
+    // D3D11 queues the draw to a render thread once it has read what it needs
+    // from guest memory; every other method waits for queued draws first.
     void draw(psprecomp::GuestMemory &memory, const DrawCall &call);
+    // Waits until queued draws are on the GPU; call before using context().
+    void synchronize();
     // Writes every rendered framebuffer back to guest memory before returning.
     void flush(psprecomp::GuestMemory &memory);
     // End of a game frame that displays the given framebuffer. Rendered pixels
@@ -30,6 +35,12 @@ public:
     float render_scale() const noexcept;
     // Correct full-screen world/HUD framing; pass 480/272 to restore native.
     void set_anisotropy(unsigned level);
+    // Antialiasing samples for scaled targets (0/1 = off, 2, 4, 8; clamped to
+    // what the GPU supports). Applies at the next full flush; D3D11 only.
+    void set_msaa(unsigned samples);
+    [[nodiscard]] unsigned msaa() const noexcept;
+    // Generated mip levels for filtered 3D textures (trilinear sampling).
+    void set_mipmaps(bool enabled);
     void set_display_aspect(float aspect);
     // Borrowed until the next draw/settings change. Null when CPU pixels differ.
     ID3D11ShaderResourceView *presentation_view(const psprecomp::GuestMemory &memory,
@@ -42,6 +53,9 @@ public:
     std::array<unsigned,2> gpu_dimensions() const noexcept;
     [[nodiscard]] std::uint64_t gpu_submissions() const noexcept;
 #endif
+    // Diagnostics: writes a flushed framebuffer at internal resolution as a
+    // BMP. False when it is not on the GPU (or on Vulkan).
+    bool capture_scaled(const std::string &path, std::uint32_t address, unsigned stride, unsigned format);
     ID3D11Device *device() const noexcept;
     ID3D11DeviceContext *context() const noexcept;
 private:

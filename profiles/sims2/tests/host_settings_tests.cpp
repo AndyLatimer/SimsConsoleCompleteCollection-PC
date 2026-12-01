@@ -18,7 +18,7 @@ int main() {
     const auto path=std::filesystem::temp_directory_path()/("sims2-settings-test-"+std::to_string(GetCurrentProcessId())+".ini");
     std::cout.setf(std::ios::unitbuf);
     try {
-        HostSettings settings; settings.width=1920;settings.height=1080;settings.volume=37;settings.render_scale=4;
+        HostSettings settings; settings.mode=WindowMode::Windowed;settings.width=1920;settings.height=1080;settings.volume=37;settings.render_scale=4;
         settings.aspect=AspectMode::Ultrawide;settings.match_camera_aspect=true;settings.filter=OutputFilter::Linear;
         settings.fps_cap=144;settings.anisotropy=16;settings.render_percent=125;settings.hdr=HdrMode::Auto;settings.paper_white=240;settings.peak_nits=900;settings.stick_deadzone=25;settings.right_stick_camera=true;
         settings.muted=true;settings.vsync=false;settings.show_performance=true;

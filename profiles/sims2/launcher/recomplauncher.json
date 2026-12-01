@@ -53,15 +53,16 @@
         }
       ],
       "new": {
-        "host/window_mode": "windowed",
+        "host/window_mode": "borderless",
         "host/width": "1920",
         "host/height": "1080",
         "host/render_scale": "4",
         "host/render_percent": "0",
-        "host/aspect": "native",
-        "host/match_camera_aspect": "0",
+        "host/aspect": "21:9",
+        "host/match_camera_aspect": "1",
         "host/filter": "nearest",
-        "host/anisotropy": "0",
+        "host/anisotropy": "16",
+        "host/msaa": "4",
         "host/vsync": "1",
         "host/fps_cap": "0",
         "host/show_performance": "0",
@@ -102,7 +103,7 @@
         }
       ],
       "defaults": {
-        "host/window_mode": "windowed"
+        "host/window_mode": "borderless"
       }
     },
     {
@@ -302,7 +303,7 @@
         }
       ],
       "defaults": {
-        "host/aspect": "native"
+        "host/aspect": "21:9"
       }
     },
     {
@@ -324,7 +325,7 @@
         }
       ],
       "defaults": {
-        "host/match_camera_aspect": "0"
+        "host/match_camera_aspect": "1"
       }
     },
     {
@@ -386,7 +387,41 @@
         }
       ],
       "defaults": {
-        "host/anisotropy": "0"
+        "host/anisotropy": "16"
+      }
+    },
+    {
+      "id": "msaa",
+      "label": "Antialiasing (MSAA)",
+      "help": "Smooth the edges of 3D models and walls (Direct3D 11).",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "host/msaa": "0"
+          }
+        },
+        {
+          "label": "2x",
+          "set": {
+            "host/msaa": "2"
+          }
+        },
+        {
+          "label": "4x",
+          "set": {
+            "host/msaa": "4"
+          }
+        },
+        {
+          "label": "8x",
+          "set": {
+            "host/msaa": "8"
+          }
+        }
+      ],
+      "defaults": {
+        "host/msaa": "4"
       }
     },
     {

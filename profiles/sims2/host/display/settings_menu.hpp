@@ -320,6 +320,18 @@ struct SettingsMenu : FrameHistory {
                                          "16x\0")))
                             draft.anisotropy = anisotropy[aniso];
                         note(tr("Applies to filtered 3D textures; preserves the game's unfiltered UI artwork."));
+                        row(tr("Texture mipmaps"));
+                        ImGui::Checkbox("##mipmaps", &draft.mipmaps);
+                        note(tr("Smooths distant floors and walls instead of letting them shimmer."));
+                        row(tr("Antialiasing (MSAA)"));
+                        const unsigned msaa[]{0, 2, 4, 8};
+                        int samples = 0;
+                        for (int i = 0; i < 4; ++i)
+                            if (draft.msaa == msaa[i])
+                                samples = i;
+                        if (ImGui::Combo("##msaa", &samples, tr("Off\0" "2x\0" "4x\0" "8x\0")))
+                            draft.msaa = msaa[samples];
+                        note(tr("Smooths the edges of 3D models and walls. Direct3D 11 only."));
                         row(tr("Output filtering"));
                         int filtering = int(draft.filter);
                         if (ImGui::Combo("##filter", &filtering, tr("Nearest\0Bilinear\0")))

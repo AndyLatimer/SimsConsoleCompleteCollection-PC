@@ -14,18 +14,20 @@ enum class GraphicsBackend { Default, D3D11, Vulkan };
 struct HostSettings {
     GraphicsBackend graphics_backend = GraphicsBackend::Default;
     ctrl::InputConfig input;
-    WindowMode mode = WindowMode::Windowed;
+    WindowMode mode = WindowMode::Borderless; // full screen at the desktop resolution
     unsigned width = 1920, height = 1080;
-    AspectMode aspect = AspectMode::Native;
+    AspectMode aspect = AspectMode::Ultrawide; // 21:9 with the corrected camera (Hor+)
     OutputFilter filter = OutputFilter::Nearest;
     unsigned render_scale = 4;
     unsigned render_percent = 0; // zero selects the fixed PSP multiplier
     unsigned fps_cap = 0; // presentation only; native guest timing is unchanged
     unsigned engine_fps = 0; // 0 = native; experimental 120/240, restart required
-    unsigned anisotropy = 0;
+    unsigned anisotropy = 16;
+    unsigned msaa = 4; // 0 = off, 2, 4 or 8 samples (D3D11)
+    bool mipmaps = true;
     HdrMode hdr = HdrMode::Off;
     unsigned paper_white = 200, peak_nits = 0;
-    bool match_camera_aspect = false;
+    bool match_camera_aspect = true;
     bool vsync = true;
     unsigned stick_deadzone = 18;
     bool right_stick_camera = true; // modern controller profile; "Classic PSP" in F1 turns it off

@@ -51,6 +51,7 @@ HostSettings validated_settings(HostSettings settings) {
     if(settings.engine_fps!=120u && settings.engine_fps!=240u)settings.engine_fps=0u;
     if(settings.render_percent)settings.render_percent=std::clamp(settings.render_percent,50u,200u);
     if(settings.anisotropy!=0 && settings.anisotropy!=2 && settings.anisotropy!=4 && settings.anisotropy!=8 && settings.anisotropy!=16)settings.anisotropy=0;
+    if(settings.msaa!=0 && settings.msaa!=2 && settings.msaa!=4 && settings.msaa!=8)settings.msaa=0;
     if(unsigned(settings.hdr)>unsigned(HdrMode::On))settings.hdr=HdrMode::Off;
     settings.paper_white=std::clamp(settings.paper_white,80u,480u);
     if(settings.peak_nits)settings.peak_nits=std::clamp(settings.peak_nits,80u,10000u);
@@ -133,6 +134,8 @@ HostSettings load_host_settings(const std::filesystem::path &path) {
         else if(key=="graphics_backend")result.graphics_backend=value=="vulkan"?GraphicsBackend::Vulkan:value=="d3d11"?GraphicsBackend::D3D11:GraphicsBackend::Default;
         else if(key=="render_percent")number(value,result.render_percent);
         else if(key=="anisotropy")number(value,result.anisotropy);
+        else if(key=="msaa")number(value,result.msaa);
+        else if(key=="mipmaps")boolean(value,result.mipmaps);
         else if(key=="paper_white")number(value,result.paper_white);
         else if(key=="peak_nits")number(value,result.peak_nits);
         else if(key=="hdr") {if(value=="off")result.hdr=HdrMode::Off;if(value=="auto")result.hdr=HdrMode::Auto;if(value=="on")result.hdr=HdrMode::On;}
@@ -176,7 +179,7 @@ bool save_host_settings(const std::filesystem::path &path, HostSettings settings
                << "\nrender_percent=" << settings.render_percent << "\nfps_cap=" << settings.fps_cap
                << "\nengine_fps=" << settings.engine_fps
                << "\ngraphics_backend=" << (settings.graphics_backend==GraphicsBackend::Vulkan?"vulkan":settings.graphics_backend==GraphicsBackend::D3D11?"d3d11":"auto")
-               << "\nanisotropy=" << settings.anisotropy << "\nhdr=" << (settings.hdr==HdrMode::Auto?"auto":settings.hdr==HdrMode::On?"on":"off")
+               << "\nanisotropy=" << settings.anisotropy << "\nmsaa=" << settings.msaa << "\nmipmaps=" << settings.mipmaps << "\nhdr=" << (settings.hdr==HdrMode::Auto?"auto":settings.hdr==HdrMode::On?"on":"off")
                << "\npaper_white=" << settings.paper_white << "\npeak_nits=" << settings.peak_nits
                << "\nfilter=" << (settings.filter == OutputFilter::Nearest ? "nearest" : "linear")
                << "\nmatch_camera_aspect=" << settings.match_camera_aspect

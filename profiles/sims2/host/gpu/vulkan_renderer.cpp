@@ -677,6 +677,7 @@ void *NativeRenderer::gpu_presentation(const psprecomp::GuestMemory &memory, std
 std::uint64_t NativeRenderer::draws() const noexcept { return impl_->count; }
 std::uint64_t NativeRenderer::gpu_submissions() const noexcept { return impl_->submissions; }
 std::uint64_t NativeRenderer::framebuffer_readbacks() const noexcept { return impl_->flush_count; }
+void NativeRenderer::synchronize() {}
 NativeRenderer::ProfileStats NativeRenderer::profile_stats() const noexcept {
     return {impl_->draw_ns, impl_->flush_ns, impl_->vertex_ns, impl_->wait_ns};
 }
@@ -700,6 +701,11 @@ void NativeRenderer::set_anisotropy(unsigned level) {
         throw psprecomp::Error("Invalid anisotropic filtering level");
     impl_->anisotropy = level;
 }
+// Multisampling and generated mipmaps are D3D11 features for now.
+void NativeRenderer::set_msaa(unsigned) {}
+unsigned NativeRenderer::msaa() const noexcept { return 1; }
+void NativeRenderer::set_mipmaps(bool) {}
+bool NativeRenderer::capture_scaled(const std::string &, std::uint32_t, unsigned, unsigned) { return false; }
 void NativeRenderer::set_display_aspect(float aspect) {
     if (!std::isfinite(aspect) || aspect < .01f || aspect > 128.f)
         throw psprecomp::Error("Unsupported display aspect ratio");

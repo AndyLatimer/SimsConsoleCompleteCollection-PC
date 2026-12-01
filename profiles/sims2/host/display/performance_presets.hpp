@@ -13,6 +13,7 @@ inline HostSettings handheld_preset(HostSettings settings) {
     settings.fps_cap = 60;
     settings.vsync = true;
     settings.anisotropy = 0;
+    settings.msaa = 0;
     settings.hdr = HdrMode::Off;
     return settings;
 }

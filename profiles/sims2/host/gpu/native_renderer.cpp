@@ -6,6 +6,7 @@
 #include <wrl/client.h>
 #include "gpu/native_renderer.hpp"
 #include "gpu/texture_decode.hpp"
+#include "gpu/texture_mips.hpp"
 #include "gpu/triangle_indices.hpp"
 #include "gpu/vertex_lighting.hpp"
 #include "gpu/parallel_vertices.hpp"
@@ -21,6 +22,14 @@
 #include <chrono>
 #include <set>
 #include <bit>
+#include <atomic>
+#include <condition_variable>
+#include <deque>
+#include <exception>
+#include <fstream>
+#include <mutex>
+#include <string_view>
+#include <thread>
 
 namespace sims2::gpu {
 using Microsoft::WRL::ComPtr;
@@ -114,13 +123,33 @@ float4 ps(F f):SV_Target { return image.Sample(image_sampler,f.uv); }
 )";
 struct NativeRenderer::Impl {
     bool profile = std::getenv("SIMS2_PROFILE") != nullptr || std::getenv("SIMS2_FRAME_CSV") != nullptr;
+    // draw_ns: game-thread time in draw(); worker_ns: render-thread time;
+    // wait_ns: game-thread time spent waiting for the render thread.
     std::uint64_t draw_ns{}, vertex_ns{}, hash_ns{}, upload_ns{}, flush_ns{}, texture_misses{}, flush_count{};
+    std::uint64_t worker_ns{}, wait_ns{};
     ComPtr<ID3D11Device> device; ComPtr<ID3D11DeviceContext> context;
     ComPtr<ID3D11VertexShader> vs; ComPtr<ID3D11PixelShader> ps;
     ComPtr<ID3D11InputLayout> layout; ComPtr<ID3D11Buffer> vertices, parameters;
     float scale{1};
     unsigned anisotropy{};
-    unsigned scaled_width()const{return std::max(1u,unsigned(std::lround(width*scale)));}
+    // MSAA samples and horizontal oversampling of the current targets. A wider
+    // display keeps square pixels: the corrected camera squeezes more of the
+    // world into the 480-pixel guest width, so the scaled target gets wider.
+    // Wanted values apply when the targets are rebuilt with nothing unflushed.
+    unsigned samples{1}, wanted_samples{1}, max_samples{1};
+    float widen{1};
+    bool mipmaps{true};
+    float wanted_widen() const { return std::max(1.0f, 1.0f / aspect_factor); }
+    bool rebuild_wanted() const { return samples != wanted_samples || widen != wanted_widen(); }
+    // Targets drawn at another size or sample count than the guest framebuffer.
+    bool resampled() const { return scale != 1 || widen != 1 || samples > 1; }
+    float scale_x() const { return scale * widen; }
+    void rebuild_targets() {
+        context->OMSetRenderTargets(0, nullptr, nullptr);
+        ID3D11ShaderResourceView *none{}; context->PSSetShaderResources(0, 1, &none);
+        targets.clear(); samples = wanted_samples; widen = wanted_widen();
+    }
+    unsigned scaled_width()const{return std::max(1u,unsigned(std::lround(width*scale*widen)));}
     unsigned scaled_height()const{return std::max(1u,unsigned(std::lround(height*scale)));}
     float aspect_factor{1};
     bool trace_projection=std::getenv("SIMS2_TRACE_PROJECTION")!=nullptr;
@@ -144,28 +173,207 @@ struct NativeRenderer::Impl {
         ID3D11ShaderResourceView *none{};context->PSSetShaderResources(0,1,&none);
         context->OMSetRenderTargets(0,nullptr,nullptr);
     }
-    unsigned vertex_capacity{}, vertex_cursor{}; std::uint64_t count{};
+    unsigned vertex_capacity{}, vertex_cursor{}; std::atomic<std::uint64_t> count{};
     std::vector<GpuVertex> output_vertices, converted_vertices;
     ParallelVertices parallel;
     std::vector<std::uint32_t> converted_generation;
     std::vector<std::uint16_t> triangle_vertices;
     std::uint32_t conversion_generation{};
     struct Target {
-        RenderTarget guest; bool dirty{}, upload{true};
+        // dirty: written by the render thread when it draws; read on the game
+        // thread only once the queue is drained. pending: the game thread's own
+        // record that draws to this target were queued since its last flush.
+        // in_flight: a copy to the readback texture was queued and its pixels
+        // have not reached guest memory yet (finish_readback).
+        RenderTarget guest; bool dirty{}, upload{true}, pending{}, in_flight{};
         std::vector<std::uint8_t> snapshot;
-        ComPtr<ID3D11Texture2D> color, readback, depth, native_color;
+        // color: what the GE drew, single-sampled (resolved from msaa_color).
+        ComPtr<ID3D11Texture2D> color, readback, depth, native_color, msaa_color;
         ComPtr<ID3D11RenderTargetView> native_rtv;
         ComPtr<ID3D11ShaderResourceView> native_srv;
         ComPtr<ID3D11RenderTargetView> rtv; ComPtr<ID3D11ShaderResourceView> srv;
         ComPtr<ID3D11DepthStencilView> dsv;
     };
     std::map<std::tuple<std::uint32_t, std::uint32_t, std::uint32_t>, Target> targets;
-    std::map<std::uint64_t, ComPtr<ID3D11ShaderResourceView>> textures;
+    // Framebuffer readback. flush_frame only queues the copy of each drawn
+    // target; the pixels reach guest memory when something needs them (a
+    // transfer, a framebuffer texture, the next draw into that buffer, flush())
+    // or at a later frame once the GPU is done, so the game thread does not
+    // wait for the GPU every frame. SIMS2_DEFERRED_READBACK=0 waits as before.
+    bool deferred = [] { const auto *v = std::getenv("SIMS2_DEFERRED_READBACK"); return !v || std::string_view(v) != "0"; }();
+    psprecomp::GuestMemory *frame_memory{};
+    static std::size_t guest_bytes(const Target &t) {
+        return std::size_t(t.guest.color_stride) * height * (t.guest.color_format == 3 ? 4u : 2u);
+    }
+    // Game thread with the queue drained.
+    void start_readback(Target &t, psprecomp::GuestMemory &memory) {
+        context->OMSetRenderTargets(0, nullptr, nullptr);
+        ID3D11ShaderResourceView *none{}; context->PSSetShaderResources(0, 1, &none);
+        ++flush_count;
+        if (t.msaa_color) context->ResolveSubresource(t.color.Get(), 0, t.msaa_color.Get(), 0, DXGI_FORMAT_R8G8B8A8_UNORM);
+        if (resampled()) copy(t.srv.Get(), t.native_rtv.Get(), width, height);
+        context->CopyResource(t.readback.Get(), resampled() ? t.native_color.Get() : t.color.Get());
+        t.dirty = t.pending = false; t.in_flight = true; t.upload = true;
+        // What the game sees until the pixels arrive. finish_readback replaces
+        // only pixels that still hold these values, so anything the game
+        // writes meanwhile stays on top, as if the copy had happened here.
+        const auto size = guest_bytes(t);
+        if (const auto *raw = memory.raw_pointer(t.guest.color_address, size)) t.snapshot.assign(raw, raw + size);
+        else t.snapshot.clear();
+    }
+    // Game thread with the queue drained. Without wait, false if the GPU is not done.
+    bool finish_readback(Target &t, psprecomp::GuestMemory &memory, bool wait = true) {
+        D3D11_MAPPED_SUBRESOURCE mapped{};
+        const auto result = context->Map(t.readback.Get(), 0, D3D11_MAP_READ, wait ? 0u : unsigned(D3D11_MAP_FLAG_DO_NOT_WAIT), &mapped);
+        if (!wait && result == DXGI_ERROR_WAS_STILL_DRAWING) return false;
+        check(result, "Read GE framebuffer");
+        t.in_flight = false;
+        const auto &guest = t.guest; const auto bpp = guest.color_format == 3 ? 4u : 2u;
+        const auto size = guest_bytes(t); const unsigned columns = std::min(width, guest.color_stride);
+        auto *destination = memory.raw_pointer(guest.color_address, size);
+        const bool known = destination && t.snapshot.size() == size;
+        const bool untouched = known && std::memcmp(destination, t.snapshot.data(), size) == 0;
+        for (unsigned y = 0; y < height; ++y) {
+            const auto *pixels = reinterpret_cast<const std::uint32_t *>(static_cast<const std::uint8_t *>(mapped.pData) + y * mapped.RowPitch);
+            const auto row = std::size_t(y) * guest.color_stride * bpp;
+            if (bpp == 4u && destination && (untouched || !known)) {
+                std::memcpy(destination + row, pixels, columns * 4u);
+                continue;
+            }
+            for (unsigned x = 0; x < columns; ++x) {
+                if (known && !untouched && std::memcmp(destination + row + x * bpp, t.snapshot.data() + row + x * bpp, bpp)) continue;
+                const auto at = guest.color_address + (y * guest.color_stride + x) * bpp;
+                if (bpp == 4) memory.store32(at, pixels[x]); else memory.store16(at, pack(pixels[x], guest.color_format));
+            }
+        }
+        context->Unmap(t.readback.Get(), 0);
+        // Pixels the game wrote meanwhile are not on the GPU: an empty snapshot
+        // makes the next draw upload guest memory and the window show it.
+        if ((resampled() || aspect_factor != 1) && destination && (untouched || !known)) t.snapshot.assign(destination, destination + size);
+        else t.snapshot.clear();
+        return true;
+    }
+    void finish_all(psprecomp::GuestMemory *memory) {
+        if (!memory) return;
+        for (auto &[key, t] : targets) if (t.in_flight) finish_readback(t, *memory);
+    }
+    struct CachedTexture { ComPtr<ID3D11ShaderResourceView> view; bool mipped{}; };
+    std::map<std::uint64_t, CachedTexture> textures;
     std::map<unsigned, ComPtr<ID3D11SamplerState>> samplers;
     std::map<unsigned, ComPtr<ID3D11RasterizerState>> raster_states;
     std::map<unsigned, ComPtr<ID3D11DepthStencilState>> depth_states;
     std::map<unsigned, ComPtr<ID3D11BlendState>> blend_states;
-    Target &target(psprecomp::GuestMemory &memory, const RenderTarget &guest) {
+    // A draw prepared on the game thread: everything read from guest memory
+    // (framebuffer pixels to upload, the decoded texture) is already captured,
+    // so the render thread never touches guest memory.
+    struct Job {
+        DrawCall call;
+        Target *target{};
+        bool clear_depth{}, upload{}, match_aspect{}, hud{}, texture_mipped{};
+        std::vector<std::uint32_t> pixels;
+        ComPtr<ID3D11ShaderResourceView> texture;
+    };
+    // The game thread prepares draws and queues them; the render thread converts
+    // vertices and issues every immediate-context call in queue order. Anything
+    // else that uses the context (readback, presentation, settings) drains the
+    // queue first, so the context is never used by two threads at once.
+    // SIMS2_RENDER_THREAD=0 executes each draw inline instead.
+    bool threaded = [] { const auto *v = std::getenv("SIMS2_RENDER_THREAD"); return !v || std::string_view(v) != "0"; }();
+    static constexpr std::size_t kMaxQueued = 1024;
+    std::thread worker;
+    std::mutex mutex;
+    std::condition_variable wake, idle;
+    std::deque<std::unique_ptr<Job>> queue;
+    std::vector<std::unique_ptr<Job>> spare;
+    bool busy{}, stopping{}, worker_waiting{};
+    std::exception_ptr failure;
+    std::unique_ptr<Job> take_job() {
+        {
+            std::lock_guard lock(mutex);
+            if (!spare.empty()) { auto job = std::move(spare.back()); spare.pop_back(); return job; }
+        }
+        return std::make_unique<Job>();
+    }
+    void recycle(std::unique_ptr<Job> job) {
+        job->texture.Reset(); job->target = nullptr; job->clear_depth = job->upload = false;
+        std::lock_guard lock(mutex);
+        spare.push_back(std::move(job));
+    }
+    void rethrow_failure() {
+        if (!threaded) return;
+        std::lock_guard lock(mutex);
+        if (failure) std::rethrow_exception(failure);
+    }
+    void submit(std::unique_ptr<Job> job) {
+        if (!threaded) {
+            ProfileScope timer(worker_ns, true);
+            execute(*job); recycle(std::move(job)); return;
+        }
+        std::unique_lock lock(mutex);
+        if (failure) std::rethrow_exception(failure);
+        if (queue.size() >= kMaxQueued) {
+            const auto began = std::chrono::steady_clock::now();
+            idle.wait(lock, [&] { return queue.size() < kMaxQueued / 2 || failure; });
+            wait_ns += std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now() - began).count();
+            if (failure) std::rethrow_exception(failure);
+        }
+        queue.push_back(std::move(job));
+        if (worker_waiting) { worker_waiting = false; lock.unlock(); wake.notify_one(); }
+    }
+    // Returns once every queued draw has been executed.
+    void drain() {
+        if (!threaded) return;
+        std::unique_lock lock(mutex);
+        if (!queue.empty() || busy) {
+            const auto began = std::chrono::steady_clock::now();
+            idle.wait(lock, [&] { return (queue.empty() && !busy) || failure; });
+            wait_ns += std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now() - began).count();
+        }
+        if (failure) std::rethrow_exception(failure);
+    }
+    void work() {
+        std::unique_lock lock(mutex);
+        for (;;) {
+            if (queue.empty()) {
+                worker_waiting = true;
+                wake.wait(lock, [&] { return stopping || !queue.empty(); });
+                worker_waiting = false;
+            }
+            if (stopping) return;
+            auto job = std::move(queue.front()); queue.pop_front();
+            busy = true;
+            lock.unlock();
+            try {
+                ProfileScope timer(worker_ns, true);
+                execute(*job);
+            } catch (...) {
+                lock.lock();
+                failure = std::current_exception();
+                queue.clear(); busy = false;
+                idle.notify_all();
+                lock.unlock();
+                recycle(std::move(job));
+                lock.lock();
+                continue;
+            }
+            job->texture.Reset(); job->target = nullptr; job->clear_depth = job->upload = false;
+            lock.lock();
+            spare.push_back(std::move(job));
+            busy = false;
+            if (queue.empty() || queue.size() < kMaxQueued / 2) idle.notify_all();
+        }
+    }
+    void start_worker() { if (threaded) worker = std::thread([this] { work(); }); }
+    void stop_worker() {
+        if (!worker.joinable()) return;
+        { std::lock_guard lock(mutex); stopping = true; }
+        wake.notify_one();
+        worker.join();
+    }
+    void execute(Job &job);
+    // Game thread: finds or creates the D3D11 target (the device is
+    // free-threaded) and captures guest pixels the render thread must upload.
+    Target &target(psprecomp::GuestMemory &memory, const RenderTarget &guest, Job &job) {
         if (guest.color_stride < 1 || guest.color_stride > 2048 || guest.color_format > 3 ||
             !memory.contains(guest.color_address, static_cast<std::size_t>(guest.color_stride) * height * (guest.color_format == 3 ? 4u : 2u)))
             throw psprecomp::Error("Unmapped GE render target " + psprecomp::hex32(guest.color_address));
@@ -177,10 +385,15 @@ struct NativeRenderer::Impl {
             desc.Format = DXGI_FORMAT_R8G8B8A8_UNORM; desc.SampleDesc.Count = 1;
             desc.BindFlags = D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE;
             check(device->CreateTexture2D(&desc, nullptr, &out.color), "Create render target");
-            check(device->CreateRenderTargetView(out.color.Get(), nullptr, &out.rtv), "Create target view");
             check(device->CreateShaderResourceView(out.color.Get(), nullptr, &out.srv), "Create target sampling view");
+            if (samples > 1) {
+                desc.SampleDesc.Count = samples; desc.BindFlags = D3D11_BIND_RENDER_TARGET;
+                check(device->CreateTexture2D(&desc, nullptr, &out.msaa_color), "Create multisampled render target");
+                desc.SampleDesc.Count = 1; desc.BindFlags = D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE;
+            }
+            check(device->CreateRenderTargetView(samples > 1 ? out.msaa_color.Get() : out.color.Get(), nullptr, &out.rtv), "Create target view");
             desc.Width=width;desc.Height=height;
-            if(scale!=1){
+            if(resampled()){
                 check(device->CreateTexture2D(&desc,nullptr,&out.native_color),"Create native framebuffer");
                 check(device->CreateRenderTargetView(out.native_color.Get(),nullptr,&out.native_rtv),"Create native framebuffer view");
                 check(device->CreateShaderResourceView(out.native_color.Get(),nullptr,&out.native_srv),"Create native framebuffer sampling view");
@@ -189,33 +402,34 @@ struct NativeRenderer::Impl {
             check(device->CreateTexture2D(&desc, nullptr, &out.readback), "Create target readback");
             desc.BindFlags = D3D11_BIND_DEPTH_STENCIL; desc.Usage = D3D11_USAGE_DEFAULT; desc.CPUAccessFlags = 0;
             desc.Width=scaled_width();desc.Height=scaled_height();
-            desc.Format = DXGI_FORMAT_D24_UNORM_S8_UINT;
+            desc.Format = DXGI_FORMAT_D24_UNORM_S8_UINT; desc.SampleDesc.Count = samples;
             check(device->CreateTexture2D(&desc, nullptr, &out.depth), "Create depth buffer");
             check(device->CreateDepthStencilView(out.depth.Get(), nullptr, &out.dsv), "Create depth view");
-            context->ClearDepthStencilView(out.dsv.Get(), D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL, 0, 0);
+            job.clear_depth = true;
         }
+        // This buffer's last frame belongs in guest memory before the game
+        // draws over it again (the GPU normally finished it a frame ago).
+        if (out.in_flight) { drain(); finish_readback(out, memory); }
         if (out.upload) {
             const auto size=std::size_t(guest.color_stride)*height*(guest.color_format==3?4:2);
             const auto *source=memory.raw_pointer(guest.color_address,size);
             if(source && out.snapshot.size()==size && std::memcmp(source,out.snapshot.data(),size)==0){out.upload=false;return out;}
-            auto *destination=scale!=1?out.native_color.Get():out.color.Get();
-            const auto uploaded=[&]{
-                if(scale!=1)copy(out.native_srv.Get(),out.rtv.Get(),scaled_width(),scaled_height());
-                out.upload=false;
-            };
+            auto &pixels = job.pixels;
+            pixels.resize(width * height);
             if (guest.color_format == 3u && guest.color_stride == width) {
-                const auto *pixels = memory.raw_pointer(guest.color_address, width * height * 4u);
-                if (!pixels) throw psprecomp::Error("Non-contiguous GE framebuffer");
-                context->UpdateSubresource(destination, 0, nullptr, pixels, width * 4u, 0);
-                uploaded(); return out;
+                const auto *raw = memory.raw_pointer(guest.color_address, width * height * 4u);
+                if (!raw) throw psprecomp::Error("Non-contiguous GE framebuffer");
+                std::memcpy(pixels.data(), raw, width * height * 4u);
+            } else {
+                std::fill(pixels.begin(), pixels.end(), 0u);
+                const auto bpp = guest.color_format == 3 ? 4u : 2u;
+                for (unsigned y = 0; y < height; ++y) for (unsigned x = 0; x < std::min(width, guest.color_stride); ++x) {
+                    const auto at = guest.color_address + (y * guest.color_stride + x) * bpp;
+                    pixels[y * width + x] = expand(bpp == 4 ? memory.load32(at) : memory.load16(at), guest.color_format);
+                }
             }
-            std::vector<std::uint32_t> pixels(width * height);
-            const auto bpp = guest.color_format == 3 ? 4u : 2u;
-            for (unsigned y = 0; y < height; ++y) for (unsigned x = 0; x < std::min(width, guest.color_stride); ++x) {
-                const auto at = guest.color_address + (y * guest.color_stride + x) * bpp;
-                pixels[y * width + x] = expand(bpp == 4 ? memory.load32(at) : memory.load16(at), guest.color_format);
-            }
-            context->UpdateSubresource(destination, 0, nullptr, pixels.data(), width * 4u, 0); uploaded();
+            job.upload = true;
+            out.upload = false;
         }
         return out;
     }
@@ -261,35 +475,60 @@ NativeRenderer::NativeRenderer(bool warp) : impl_(std::make_unique<Impl>()) {
     check(r.device->CreateSamplerState(&sampler,&r.copy_sampler),"Create framebuffer sampler");
     D3D11_RASTERIZER_DESC raster{};raster.FillMode=D3D11_FILL_SOLID;raster.CullMode=D3D11_CULL_NONE;raster.DepthClipEnable=TRUE;
     check(r.device->CreateRasterizerState(&raster,&r.copy_raster),"Create framebuffer rasterizer");
+    for (const unsigned count : {8u, 4u, 2u}) {
+        UINT color_levels{}, depth_levels{};
+        if (SUCCEEDED(r.device->CheckMultisampleQualityLevels(DXGI_FORMAT_R8G8B8A8_UNORM, count, &color_levels)) &&
+            SUCCEEDED(r.device->CheckMultisampleQualityLevels(DXGI_FORMAT_D24_UNORM_S8_UINT, count, &depth_levels)) &&
+            color_levels && depth_levels) { r.max_samples = count; break; }
+    }
+    r.start_worker();
 }
 NativeRenderer::~NativeRenderer() {
+    impl_->stop_worker();
     const auto &r = *impl_;
     if (r.profile) std::cerr << "[profile] renderer_draw_ms=" << r.draw_ns / 1000000.0
+        << " render_thread_ms=" << r.worker_ns / 1000000.0 << " render_wait_ms=" << r.wait_ns / 1000000.0
         << " vertex_conversion_ms=" << r.vertex_ns / 1000000.0
         << " texture_hash_ms=" << r.hash_ns / 1000000.0 << " texture_upload_ms=" << r.upload_ns / 1000000.0
         << " framebuffer_flush_ms=" << r.flush_ns / 1000000.0 << " texture_misses=" << r.texture_misses
         << " framebuffer_readbacks=" << r.flush_count << '\n';
 }
+void NativeRenderer::synchronize() { impl_->drain(); }
 void NativeRenderer::set_render_scale(float scale) {
     if(!std::isfinite(scale) || scale<0.5f || scale>16)throw psprecomp::Error("Render scale must be between 0.5 and 16");
     auto &r=*impl_;if(r.scale==scale)return;
+    r.drain();
     for(const auto &[key,target]:r.targets)if(target.dirty)throw psprecomp::Error("Flush framebuffers before changing render scale");
-    r.context->OMSetRenderTargets(0,nullptr,nullptr);
-    ID3D11ShaderResourceView *none{};r.context->PSSetShaderResources(0,1,&none);
-    r.targets.clear();r.scale=scale;
+    r.finish_all(r.frame_memory);r.rebuild_targets();r.scale=scale;
 }
 float NativeRenderer::render_scale() const noexcept {return impl_->scale;}
 void NativeRenderer::set_anisotropy(unsigned level) {
     if(level!=0 && level!=2 && level!=4 && level!=8 && level!=16)throw psprecomp::Error("Invalid anisotropic filtering level");
+    if(impl_->anisotropy==level)return;
+    impl_->drain();
     impl_->anisotropy=level;
 }
 void NativeRenderer::set_display_aspect(float aspect) {
     if(!std::isfinite(aspect) || aspect<0.01f || aspect>128.0f)throw psprecomp::Error("Unsupported display aspect ratio");
-    impl_->aspect_factor=(480.0f/272.0f)/aspect;
+    const auto factor=(480.0f/272.0f)/aspect;
+    if(impl_->aspect_factor==factor)return;
+    impl_->drain();
+    impl_->aspect_factor=factor; // a new target width applies at the next full flush
+}
+void NativeRenderer::set_msaa(unsigned samples) {
+    if(samples>8 || (samples & (samples - 1)))throw psprecomp::Error("Invalid MSAA sample count");
+    impl_->wanted_samples=std::clamp(samples,1u,impl_->max_samples);
+}
+unsigned NativeRenderer::msaa() const noexcept { return impl_->samples; }
+void NativeRenderer::set_mipmaps(bool enabled) {
+    if(impl_->mipmaps==enabled)return;
+    // Queued draws hold their own texture references; the cache is game-thread state.
+    impl_->mipmaps=enabled;impl_->textures.clear();
 }
 ID3D11ShaderResourceView *NativeRenderer::presentation_view(const psprecomp::GuestMemory &memory,
     std::uint32_t address,unsigned stride,unsigned format) const {
-    const auto &r=*impl_;if(r.scale==1 && r.aspect_factor==1)return nullptr;
+    impl_->drain();
+    const auto &r=*impl_;if(!r.resampled() && r.aspect_factor==1)return nullptr;
     const auto it=r.targets.find({address,stride,format});if(it==r.targets.end())return nullptr;
     const auto &t=it->second;
     const auto *source=memory.raw_pointer(address,t.snapshot.size());
@@ -299,67 +538,111 @@ ID3D11ShaderResourceView *NativeRenderer::presentation_view(const psprecomp::Gue
 std::uint64_t NativeRenderer::draws() const noexcept { return impl_->count; }
 std::uint64_t NativeRenderer::framebuffer_readbacks() const noexcept { return impl_->flush_count; }
 ID3D11Device *NativeRenderer::device() const noexcept { return impl_->device.Get(); }
-ID3D11DeviceContext *NativeRenderer::context() const noexcept { return impl_->context.Get(); }
+// The caller is about to use the context: queued draws go first. A render
+// thread failure is reported again by the next draw.
+ID3D11DeviceContext *NativeRenderer::context() const noexcept {
+    try { impl_->drain(); } catch (...) {}
+    return impl_->context.Get();
+}
 NativeRenderer::ProfileStats NativeRenderer::profile_stats() const noexcept {
-    return {impl_->draw_ns, impl_->flush_ns, impl_->vertex_ns, 0};
+    return {impl_->draw_ns, impl_->flush_ns, impl_->vertex_ns, impl_->wait_ns};
 }
 void NativeRenderer::flush(psprecomp::GuestMemory &memory) {
     flush(memory, nullptr);
 }
-void NativeRenderer::flush_frame(psprecomp::GuestMemory &memory, std::uint32_t, unsigned, unsigned) {
-    flush(memory, nullptr);
+void NativeRenderer::flush_frame(psprecomp::GuestMemory &memory, std::uint32_t address, unsigned stride, unsigned format) {
+    auto &r = *impl_;
+    r.frame_memory = &memory;
+    // The window shows a deferred frame from the GPU target; that needs a
+    // scaled or corrected target (presentation_view), otherwise it reads guest memory.
+    if (!r.deferred || !(r.resampled() || r.aspect_factor != 1)) { flush(memory, nullptr); return; }
+    ProfileScope timer(r.flush_ns, true);
+    r.drain();
+    const std::tuple<std::uint32_t, std::uint32_t, std::uint32_t> shown{address, stride, format};
+    const std::uint64_t shown_begin = address & 0x0FFFFFFFu, shown_end = shown_begin + std::uint64_t(stride) * height * (format == 3 ? 4u : 2u);
+    bool started = false;
+    for (auto &[key, t] : r.targets) {
+        // Earlier frames arrive once the GPU has finished them.
+        if (t.in_flight) r.finish_readback(t, memory, t.dirty);
+        t.pending = t.dirty;
+        if (t.dirty) { r.start_readback(t, memory); started = true; }
+        if (!t.in_flight || key == shown) continue;
+        // Any other buffer sharing the displayed memory is shown from guest memory.
+        const std::uint64_t begin = t.guest.color_address & 0x0FFFFFFFu, end = begin + Impl::guest_bytes(t);
+        if (begin < shown_end && shown_begin < end) r.finish_readback(t, memory);
+    }
+    if (started) r.context->Flush();
+}
+bool NativeRenderer::capture_scaled(const std::string &path, std::uint32_t address, unsigned stride, unsigned format) {
+    auto &r = *impl_; r.drain();
+    const auto it = r.targets.find({address, stride, format});
+    if (it == r.targets.end() || it->second.dirty) return false;
+    D3D11_TEXTURE2D_DESC desc{}; it->second.color->GetDesc(&desc);
+    desc.Usage = D3D11_USAGE_STAGING; desc.BindFlags = 0; desc.CPUAccessFlags = D3D11_CPU_ACCESS_READ; desc.MiscFlags = 0;
+    ComPtr<ID3D11Texture2D> staging; check(r.device->CreateTexture2D(&desc, nullptr, &staging), "Create scaled capture");
+    r.context->CopyResource(staging.Get(), it->second.color.Get());
+    D3D11_MAPPED_SUBRESOURCE mapped{}; check(r.context->Map(staging.Get(), 0, D3D11_MAP_READ, 0, &mapped), "Read scaled capture");
+    const unsigned w = unsigned(std::lround(desc.Width * 480.0 / width)), h = desc.Height;
+    std::vector<std::uint32_t> pixels(std::size_t(w) * h);
+    for (unsigned y = 0; y < h; ++y) {
+        const auto *row = reinterpret_cast<const std::uint32_t *>(static_cast<const std::uint8_t *>(mapped.pData) + y * mapped.RowPitch);
+        for (unsigned x = 0; x < w; ++x) { const auto p = row[x]; pixels[y * w + x] = (p & 0xFF00u) | ((p & 0xFFu) << 16) | ((p >> 16) & 0xFFu); }
+    }
+    r.context->Unmap(staging.Get(), 0);
+    BITMAPFILEHEADER header{}; header.bfType = 0x4D42; header.bfOffBits = sizeof(header) + sizeof(BITMAPINFOHEADER);
+    header.bfSize = header.bfOffBits + DWORD(pixels.size() * 4u);
+    BITMAPINFOHEADER info{}; info.biSize = sizeof(info); info.biWidth = LONG(w); info.biHeight = -LONG(h);
+    info.biPlanes = 1; info.biBitCount = 32; info.biCompression = BI_RGB;
+    std::ofstream out(path, std::ios::binary);
+    out.write(reinterpret_cast<const char *>(&header), sizeof(header)); out.write(reinterpret_cast<const char *>(&info), sizeof(info));
+    out.write(reinterpret_cast<const char *>(pixels.data()), std::streamsize(pixels.size() * 4u));
+    return bool(out);
 }
 void NativeRenderer::prepare_transfer(psprecomp::GuestMemory &memory, const BlockTransfer &transfer) {
     flush(memory, &transfer);
 }
 void NativeRenderer::flush(psprecomp::GuestMemory &memory, const BlockTransfer *transfer) {
     auto &r = *impl_; ProfileScope timer(r.flush_ns, true);
-    bool unbound = false;
+    const auto touched = [&](const Impl::Target &target) {
+        if (!transfer || !transfer->width || !transfer->height) return true;
+        const std::uint64_t begin = target.guest.color_address & 0x0FFFFFFFu;
+        const auto end = begin + std::uint64_t(target.guest.color_stride) * height * (target.guest.color_format == 3 ? 4u : 2u);
+        const auto overlaps = [&](std::uint32_t address, std::uint32_t stride, std::uint32_t x, std::uint32_t y) {
+            const auto first = (address & 0x0FFFFFFFu) + (std::uint64_t(y) * stride + x) * transfer->bytes_per_pixel;
+            const auto last = first + (std::uint64_t(transfer->height - 1u) * stride + transfer->width) * transfer->bytes_per_pixel;
+            return first < end && begin < last;
+        };
+        return overlaps(transfer->source, transfer->source_stride, transfer->source_x, transfer->source_y) ||
+            overlaps(transfer->destination, transfer->destination_stride, transfer->destination_x, transfer->destination_y);
+    };
+    // Only targets with queued draws can be dirty, so a transfer that touches
+    // none of them (nor a readback still on its way) leaves the render thread running.
+    if (transfer && std::none_of(r.targets.begin(), r.targets.end(),
+            [&](const auto &entry) { return (entry.second.pending || entry.second.in_flight) && touched(entry.second); })) {
+        r.rethrow_failure();
+        return;
+    }
+    r.drain();
     for (auto &[key, target] : r.targets) {
-        if (!target.dirty) continue;
-        if (transfer && transfer->width && transfer->height) {
-            const std::uint64_t begin = target.guest.color_address & 0x0FFFFFFFu;
-            const auto end = begin + std::uint64_t(target.guest.color_stride) * height * (target.guest.color_format == 3 ? 4u : 2u);
-            const auto overlaps = [&](std::uint32_t address, std::uint32_t stride, std::uint32_t x, std::uint32_t y) {
-                const auto first = (address & 0x0FFFFFFFu) + (std::uint64_t(y) * stride + x) * transfer->bytes_per_pixel;
-                const auto last = first + (std::uint64_t(transfer->height - 1u) * stride + transfer->width) * transfer->bytes_per_pixel;
-                return first < end && begin < last;
-            };
-            if (!overlaps(transfer->source, transfer->source_stride, transfer->source_x, transfer->source_y) &&
-                !overlaps(transfer->destination, transfer->destination_stride, transfer->destination_x, transfer->destination_y)) continue;
+        target.pending = target.dirty;
+        if (!touched(target)) continue;
+        if (target.dirty) {
+            if (target.in_flight) r.finish_readback(target, memory);
+            r.start_readback(target, memory);
         }
-        if (!unbound) {
-            r.context->OMSetRenderTargets(0, nullptr, nullptr);
-            ID3D11ShaderResourceView *none{}; r.context->PSSetShaderResources(0, 1, &none);
-            unbound = true;
-        }
-        ++r.flush_count;
-        if(r.scale!=1)r.copy(target.srv.Get(),target.native_rtv.Get(),width,height);
-        r.context->CopyResource(target.readback.Get(), r.scale!=1?target.native_color.Get():target.color.Get());
-        D3D11_MAPPED_SUBRESOURCE mapped{}; check(r.context->Map(target.readback.Get(), 0, D3D11_MAP_READ, 0, &mapped), "Read GE framebuffer");
-        const auto &guest = target.guest; const auto bpp = guest.color_format == 3 ? 4u : 2u;
-        auto *destination = memory.raw_pointer(guest.color_address, static_cast<std::size_t>(guest.color_stride) * height * bpp);
-        for (unsigned y = 0; y < height; ++y) {
-            const auto *pixels = reinterpret_cast<const std::uint32_t *>(static_cast<const std::uint8_t *>(mapped.pData) + y * mapped.RowPitch);
-            if (bpp == 4u && destination) {
-                std::memcpy(destination + y * guest.color_stride * 4u, pixels, std::min(width, guest.color_stride) * 4u);
-                continue;
-            }
-            for (unsigned x = 0; x < std::min(width, guest.color_stride); ++x) {
-                const auto at = guest.color_address + (y * guest.color_stride + x) * bpp;
-                if (bpp == 4) memory.store32(at, pixels[x]); else memory.store16(at, pack(pixels[x], guest.color_format));
-            }
-        }
-        r.context->Unmap(target.readback.Get(), 0); target.dirty = false; target.upload = true;
-        if((r.scale!=1 || r.aspect_factor!=1) && destination){
-            const auto size=std::size_t(guest.color_stride)*height*bpp;
-            target.snapshot.assign(destination,destination+size);
-        }
+        if (target.in_flight) r.finish_readback(target, memory);
     }
 }
 void NativeRenderer::draw(psprecomp::GuestMemory &memory, const DrawCall &call) {
     ProfileScope timer(impl_->draw_ns, true);
+    auto &r = *impl_;
+    r.rethrow_failure();
     if (call.vertices.empty()) return;
+    // New target sizes or sample counts apply once every target is back in
+    // guest memory (after the window presented the last frame).
+    if (r.rebuild_wanted() && std::none_of(r.targets.begin(), r.targets.end(), [](const auto &entry) { return entry.second.pending; })) {
+        r.drain(); r.finish_all(&memory); r.rebuild_targets();
+    }
     if (call.stencil.test_enabled && !call.clear_mode)
         throw psprecomp::Error("PSP framebuffer-alpha stencil testing is not implemented in the D3D11 backend");
     // Resolve a render-to-texture dependency before the decoder reads guest
@@ -367,14 +650,71 @@ void NativeRenderer::draw(psprecomp::GuestMemory &memory, const DrawCall &call) 
     if (call.texture.enabled && !call.clear_mode) {
         const auto address = call.texture.address & 0x0FFFFFFFu;
         bool feedback = false;
-        for (const auto &[key, target] : impl_->targets) {
+        for (const auto &[key, target] : r.targets) {
             const auto begin = target.guest.color_address & 0x0FFFFFFFu;
             const auto size = target.guest.color_stride * height * (target.guest.color_format == 3u ? 4u : 2u);
-            feedback |= target.dirty && address >= begin && address - begin < size;
+            feedback |= (target.pending || target.in_flight) && address >= begin && address - begin < size;
         }
         if (feedback) flush(memory);
     }
-    auto &r = *impl_; auto &target = r.target(memory, call.target);
+    auto job = r.take_job();
+    auto &target = r.target(memory, call.target, *job);
+    // Match display framing only on the game's full-screen viewport. Clears
+    // still cover the full image; framebuffer-to-framebuffer effects already
+    // contain the corrected camera/HUD and must not be corrected a second time.
+    bool framebuffer_texture=false;
+    if(call.texture.enabled){
+        const auto address=call.texture.address&0x0fffffffu;
+        for(const auto &[key,source]:r.targets){
+            const auto begin=source.guest.color_address&0x0fffffffu;
+            const auto size=source.guest.color_stride*height*(source.guest.color_format==3?4u:2u);
+            if(address>=begin && address-begin<size){framebuffer_texture=true;break;}
+        }
+    }
+    const auto approximately=[](float a,float b){return std::abs(a-b)<0.1f;};
+    const auto &vp=call.viewport;
+    job->match_aspect=r.aspect_factor!=1 && !call.clear_mode && !framebuffer_texture &&
+        approximately(std::abs(vp.x_scale),240) && approximately(std::abs(vp.y_scale),136) &&
+        approximately(vp.x_offset-vp.offset_x,240) && approximately(vp.y_offset-vp.offset_y,136);
+    job->hud=call.through || std::abs(call.projection[15])>0.5f;
+    if (call.texture.enabled && !call.clear_mode) {
+        const auto key = [&] { ProfileScope hash_timer(r.hash_ns, r.profile); return texture_key(memory, call.texture); }();
+        auto found = r.textures.find(key);
+        if (found == r.textures.end()) {
+            ProfileScope upload_timer(r.upload_ns, r.profile); ++r.texture_misses;
+            std::vector<std::uint32_t> pixels;
+            // A texture that cannot be decoded only matters to a draw that
+            // produces primitives; the render thread reports it then.
+            if (decode_texture(memory, call.texture, pixels)) {
+                D3D11_TEXTURE2D_DESC desc{}; desc.Width = call.texture.width; desc.Height = call.texture.height;
+                // Rendered framebuffers change every frame and are drawn 1:1; only art gets mips.
+                std::vector<MipLevel> mips;
+                if (r.mipmaps && !framebuffer_texture) mips = build_mip_chain(pixels.data(), desc.Width, desc.Height);
+                desc.MipLevels = 1u + unsigned(mips.size()); desc.ArraySize = 1; desc.Format = DXGI_FORMAT_R8G8B8A8_UNORM; desc.SampleDesc.Count = 1; desc.BindFlags = D3D11_BIND_SHADER_RESOURCE;
+                std::vector<D3D11_SUBRESOURCE_DATA> data{{pixels.data(), desc.Width * 4u, 0}};
+                for (const auto &level : mips) data.push_back({level.pixels.data(), level.width * 4u, 0});
+                ComPtr<ID3D11Texture2D> texture;
+                check(r.device->CreateTexture2D(&desc, data.data(), &texture), "Upload GE texture"); ComPtr<ID3D11ShaderResourceView> srv;
+                check(r.device->CreateShaderResourceView(texture.Get(), nullptr, &srv), "Create texture view");
+                if (r.textures.size() > 2048) r.textures.clear(); found = r.textures.emplace(key, Impl::CachedTexture{std::move(srv), !mips.empty()}).first;
+            }
+        }
+        if (found != r.textures.end()) { job->texture = found->second.view; job->texture_mipped = found->second.mipped; }
+    }
+    job->call = call;
+    job->target = &target;
+    target.pending = true;
+    r.submit(std::move(job));
+}
+// Render thread (or inline): converts the vertices and issues the D3D11 calls.
+void NativeRenderer::Impl::execute(Job &job) {
+    auto &r = *this; const DrawCall &call = job.call; auto &target = *job.target;
+    if (job.clear_depth) r.context->ClearDepthStencilView(target.dsv.Get(), D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL, 0, 0);
+    if (job.upload) {
+        auto *destination = r.resampled() ? target.native_color.Get() : target.color.Get();
+        r.context->UpdateSubresource(destination, 0, nullptr, job.pixels.data(), width * 4u, 0);
+        if (r.resampled()) r.copy(target.native_srv.Get(), target.rtv.Get(), r.scaled_width(), r.scaled_height());
+    }
     if(r.trace_projection && r.projection_signatures.size()<80){
         std::array<std::uint32_t,22> signature{};
         for(unsigned i=0;i<16;++i)signature[i]=std::bit_cast<std::uint32_t>(call.projection[i]);
@@ -394,24 +734,7 @@ void NativeRenderer::draw(psprecomp::GuestMemory &memory, const DrawCall &call) 
             << " lighting=" << call.lighting_enabled << " stencil=" << call.stencil.test_enabled
             << " target=" << psprecomp::hex32(call.target.color_address) << " z=" << call.vertices.front().position[2] << '\n';
     }
-    // Match display framing only on the game's full-screen viewport. Clears
-    // still cover the full image; framebuffer-to-framebuffer effects already
-    // contain the corrected camera/HUD and must not be corrected a second time.
-    bool framebuffer_texture=false;
-    if(r.aspect_factor!=1 && call.texture.enabled){
-        const auto address=call.texture.address&0x0fffffffu;
-        for(const auto &[key,source]:r.targets){
-            const auto begin=source.guest.color_address&0x0fffffffu;
-            const auto size=source.guest.color_stride*height*(source.guest.color_format==3?4u:2u);
-            if(address>=begin && address-begin<size){framebuffer_texture=true;break;}
-        }
-    }
-    const auto approximately=[](float a,float b){return std::abs(a-b)<0.1f;};
-    const auto &vp=call.viewport;
-    const bool match_aspect=r.aspect_factor!=1 && !call.clear_mode && !framebuffer_texture &&
-        approximately(std::abs(vp.x_scale),240) && approximately(std::abs(vp.y_scale),136) &&
-        approximately(vp.x_offset-vp.offset_x,240) && approximately(vp.y_offset-vp.offset_y,136);
-    const bool hud=call.through || std::abs(call.projection[15])>0.5f;
+    const bool match_aspect=job.match_aspect, hud=job.hud;
     ProfileScope vertex_timer(r.vertex_ns, r.profile);
     auto &output = r.output_vertices; output.clear();
     r.converted_vertices.resize(call.vertices.size());
@@ -520,30 +843,20 @@ void NativeRenderer::draw(psprecomp::GuestMemory &memory, const DrawCall &call) 
     params.alpha_reference = call.alpha_test.reference; params.alpha_mask = call.alpha_test.mask; params.fog = rgba(call.fog.color);
     params.environment = rgba(call.texture.environment_color); params.double_color = call.texture.double_color;
     if (call.texture.enabled && !call.clear_mode) {
-        const auto key = [&] { ProfileScope hash_timer(r.hash_ns, r.profile); return texture_key(memory, call.texture); }();
-        auto found = r.textures.find(key);
-        if (found == r.textures.end()) {
-            ProfileScope upload_timer(r.upload_ns, r.profile); ++r.texture_misses;
-            std::vector<std::uint32_t> pixels;
-            if (!decode_texture(memory, call.texture, pixels)) throw psprecomp::Error("Cannot decode GE texture " + psprecomp::hex32(call.texture.address));
-            D3D11_TEXTURE2D_DESC desc{}; desc.Width = call.texture.width; desc.Height = call.texture.height;
-            desc.MipLevels = desc.ArraySize = 1; desc.Format = DXGI_FORMAT_R8G8B8A8_UNORM; desc.SampleDesc.Count = 1; desc.BindFlags = D3D11_BIND_SHADER_RESOURCE;
-            D3D11_SUBRESOURCE_DATA data{pixels.data(), desc.Width * 4u, 0}; ComPtr<ID3D11Texture2D> texture;
-            check(r.device->CreateTexture2D(&desc, &data, &texture), "Upload GE texture"); ComPtr<ID3D11ShaderResourceView> srv;
-            check(r.device->CreateShaderResourceView(texture.Get(), nullptr, &srv), "Create texture view");
-            if (r.textures.size() > 2048) r.textures.clear(); found = r.textures.emplace(key, std::move(srv)).first;
-        }
-        auto *srv = found->second.Get(); r.context->PSSetShaderResources(0, 1, &srv); params.textured = 1;
+        if (!job.texture) throw psprecomp::Error("Cannot decode GE texture " + psprecomp::hex32(call.texture.address));
+        auto *srv = job.texture.Get(); r.context->PSSetShaderResources(0, 1, &srv); params.textured = 1;
     }
     D3D11_SAMPLER_DESC sampler{};
-    sampler.Filter = static_cast<D3D11_FILTER>(((call.texture.min_filter & 1u) << 4u) | ((call.texture.mag_filter & 1u) << 2u));
+    // Mips only where the game filters a 3D texture; the HUD and unfiltered art stay at level 0.
+    const bool use_mips = job.texture_mipped && (call.texture.min_filter & 1u) && !hud;
+    sampler.Filter = static_cast<D3D11_FILTER>(((call.texture.min_filter & 1u) << 4u) | ((call.texture.mag_filter & 1u) << 2u) | (use_mips ? 1u : 0u));
     sampler.AddressU = call.texture.wrap_s ? D3D11_TEXTURE_ADDRESS_CLAMP : D3D11_TEXTURE_ADDRESS_WRAP;
     sampler.AddressV = call.texture.wrap_t ? D3D11_TEXTURE_ADDRESS_CLAMP : D3D11_TEXTURE_ADDRESS_WRAP; sampler.AddressW = D3D11_TEXTURE_ADDRESS_CLAMP;
-    sampler.MaxLOD = D3D11_FLOAT32_MAX; sampler.MaxAnisotropy = 1; sampler.ComparisonFunc = D3D11_COMPARISON_NEVER;
+    sampler.MaxLOD = use_mips ? D3D11_FLOAT32_MAX : 0; sampler.MaxAnisotropy = 1; sampler.ComparisonFunc = D3D11_COMPARISON_NEVER;
     if(r.anisotropy && !call.through && std::abs(call.projection[15])<0.5f && (call.texture.min_filter&1) && (call.texture.mag_filter&1)){
         sampler.Filter=D3D11_FILTER_ANISOTROPIC;sampler.MaxAnisotropy=r.anisotropy;
     }
-    const auto sampler_key = unsigned(sampler.Filter) | (call.texture.wrap_s << 8) | (call.texture.wrap_t << 9) | (sampler.MaxAnisotropy << 16);
+    const auto sampler_key = unsigned(sampler.Filter) | (call.texture.wrap_s << 8) | (call.texture.wrap_t << 9) | (sampler.MaxAnisotropy << 16) | (unsigned(use_mips) << 24);
     auto &sampler_state = r.samplers[sampler_key];
     if (!sampler_state) check(r.device->CreateSamplerState(&sampler, &sampler_state), "Create GE sampler");
     auto *sample = sampler_state.Get(); r.context->PSSetSamplers(0, 1, &sample);
@@ -555,8 +868,8 @@ void NativeRenderer::draw(psprecomp::GuestMemory &memory, const DrawCall &call) 
     D3D11_VIEWPORT viewport{0,0,float(r.scaled_width()),float(r.scaled_height()),0,1}; r.context->RSSetViewports(1, &viewport);
     const auto horizontal=[&](float x){return match_aspect && hud?(x-240)*std::min(1.0f,r.aspect_factor)+240:x;};
     const auto vertical=[&](float y){return match_aspect && hud?(y-136)*std::min(1.0f,1/r.aspect_factor)+136:y;};
-    D3D11_RECT scissor{LONG(std::floor(horizontal(float(call.viewport.scissor_x1))*r.scale)), LONG(std::floor(vertical(float(call.viewport.scissor_y1))*r.scale)),
-        LONG(std::ceil(horizontal(float(call.viewport.scissor_x2+1))*r.scale)), LONG(std::ceil(vertical(float(call.viewport.scissor_y2+1))*r.scale))}; r.context->RSSetScissorRects(1, &scissor);
+    D3D11_RECT scissor{LONG(std::floor(horizontal(float(call.viewport.scissor_x1))*r.scale_x())), LONG(std::floor(vertical(float(call.viewport.scissor_y1))*r.scale)),
+        LONG(std::ceil(horizontal(float(call.viewport.scissor_x2+1))*r.scale_x())), LONG(std::ceil(vertical(float(call.viewport.scissor_y2+1))*r.scale))}; r.context->RSSetScissorRects(1, &scissor);
     D3D11_DEPTH_STENCIL_DESC depth{}; depth.DepthEnable = call.depth.test_enabled || call.clear_mode;
     depth.DepthWriteMask = (call.clear_mode ? (call.clear_flags & 4u) != 0 : call.depth.write_enabled && call.depth.test_enabled) ? D3D11_DEPTH_WRITE_MASK_ALL : D3D11_DEPTH_WRITE_MASK_ZERO;
     depth.DepthFunc = call.clear_mode ? D3D11_COMPARISON_ALWAYS : comparison(call.depth.function);

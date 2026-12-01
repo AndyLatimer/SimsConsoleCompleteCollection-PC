@@ -88,6 +88,13 @@ ES = {
     "As the game asks\0" "2x\0" "4x\0" "8x\0" "16x\0": "Lo que pida el juego\0" "2x\0" "4x\0" "8x\0" "16x\0",
     "Applies to filtered 3D textures; preserves the game's unfiltered UI artwork.":
         "Se aplica a las texturas 3D filtradas; respeta los gráficos de interfaz sin filtrar.",
+    "Texture mipmaps": "Mipmaps de texturas",
+    "Smooths distant floors and walls instead of letting them shimmer.":
+        "Suaviza los suelos y paredes lejanos para que no parpadeen.",
+    "Antialiasing (MSAA)": "Antialiasing (MSAA)",
+    "Off\0" "2x\0" "4x\0" "8x\0": "No\0" "2x\0" "4x\0" "8x\0",
+    "Smooths the edges of 3D models and walls. Direct3D 11 only.":
+        "Suaviza los bordes de los modelos 3D y las paredes. Solo Direct3D 11.",
     "Output filtering": "Filtrado de salida",
     "Nearest\0Bilinear\0": "Píxel exacto\0Bilineal\0",
     "Performance": "Rendimiento",

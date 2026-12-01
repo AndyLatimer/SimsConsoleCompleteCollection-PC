@@ -19,6 +19,7 @@
 #include "game_timing.hpp"
 #if defined(_WIN32) || defined(SIMS2_VULKAN)
 #include "display/native_window.hpp"
+#include "display/host_settings.hpp"
 #include "audio/native_audio.hpp"
 #include "gpu/native_renderer.hpp"
 #endif
@@ -248,6 +249,18 @@ int main(int argc, char **argv) {
                 return window->select_savedata(mode, slots);
             });
         }
+        // Headless scaled captures render with the saved graphics settings, as a window would.
+        if (std::getenv("SIMS2_CAPTURE_SCALED_BMP") && !std::getenv("SIMS2_WINDOW")) {
+            const auto graphics = sims2::display::load_host_settings(sims2::display::host_settings_path());
+            renderer.set_render_scale(float(graphics.render_scale));
+            renderer.set_anisotropy(graphics.anisotropy);
+            renderer.set_msaa(graphics.msaa);
+            renderer.set_mipmaps(graphics.mipmaps);
+            // As a 2560x1080 window would frame it.
+            const auto fit = sims2::display::picture_rect(2560, 1080, graphics.aspect);
+            if (graphics.match_camera_aspect && graphics.aspect != sims2::display::AspectMode::Native)
+                renderer.set_display_aspect(float(fit.width) / float(fit.height));
+        }
         if ((std::getenv("SIMS2_WINDOW") || std::getenv("SIMS2_AUDIO")) && !std::getenv("SIMS2_MUTE")) {
             playback = std::make_unique<sims2::audio::NativeAudio>();
             if(window)window->set_audio_control([&](float gain){playback->set_gain(gain);});
@@ -329,6 +342,7 @@ int main(int argc, char **argv) {
                     // Capture the exact frame held here, rather than an older
                     // periodic capture. Guest time and input stop together.
                     if (window) if (const auto *capture = std::getenv("SIMS2_CAPTURE_BMP")) window->capture(capture);
+                    if (const auto *scaled = std::getenv("SIMS2_CAPTURE_SCALED_BMP")) if (!renderer.capture_scaled(scaled, frame.address, frame.buffer_width, frame.pixel_format)) std::cerr << "[capture] scaled framebuffer not on the GPU\n";
                     if (const auto *state_path = std::getenv("SIMS2_STATE_JSON")) {
                         std::ofstream state(state_path);
                         state << "{\"frames\":" << display.framebuffer_requests() << ",\"guest_us\":" << kernel.now_us()

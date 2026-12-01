@@ -395,6 +395,8 @@ void NativeWindow::apply_settings(HostSettings settings) {
     p.gamepad->set_input_options(settings.input);
     p.host_input.release();
     p.renderer->set_anisotropy(settings.anisotropy);
+    p.renderer->set_msaa(settings.msaa);
+    p.renderer->set_mipmaps(settings.mipmaps);
     p.camera();
     p.limiter.reset();
     p.reset_pacing = true;
