@@ -32,3 +32,13 @@ bool On(Code c);
 void Toggle(Code c);
 
 }  // namespace cheats
+
+// Development options the game still reads but the retail disc leaves off (src/game/cheats.cpp).
+// Unlike the codes above these are settings: kept in settings.toml and written into the game's
+// options object every frame once it exists.
+namespace devflags {
+
+// Cam_First_Per: the first-person live-mode camera, toggled in game by Black (pad action 0x10)
+extern bool first_person_camera;
+
+}  // namespace devflags

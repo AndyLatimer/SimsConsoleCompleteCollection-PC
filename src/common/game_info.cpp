@@ -14,6 +14,7 @@
 #include <toml++/toml.hpp>
 
 #include "app/app.h"
+#include "common/cheats.h"
 #include "common/input_kbm.h"
 #include "common/language.h"
 #include "common/overlay.h"
@@ -273,6 +274,8 @@ const app::GameInfo app::kGame = {
     .options = {{"mouse_camera_speed", nullptr, &kbm::mouse_camera_speed},
                 {"mute_in_background", &kbm::mute_in_background, nullptr},
                 {"ntsc_videos", &g_ntsc_videos, nullptr},
+                // the game's own first-person camera on Black (common/cheats.h, devflags)
+                {"first_person_camera", &devflags::first_person_camera, nullptr},
                 // button_glyphs: 1 PlayStation button icons, 0 the title's Xbox ones (src/common/button_glyphs.cpp)
                 {"button_glyphs", nullptr, &glyphs::g_enabled}},
     .load = &LoadSettings,                    // reads more from the settings file's toml::table: language

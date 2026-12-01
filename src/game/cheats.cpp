@@ -145,6 +145,59 @@ void Toggle(Code c) {
 
 }  // namespace cheats
 
+// Development options (common/cheats.h). The game's system.cnf reader (0x34534 to 0x35525) registers about forty
+// named variables that point into the options object; the Xbox disc's system.cnf is never read by this port, so they
+// all stay at their zero defaults. The ones below have live readers in the retail code and are written here instead.
+//
+// Cam_First_Per: the reader copies the name (0x2E3838) at 0x34CC5 and points its entry at [ebx+0x148] (0x34CEF), the
+// byte at 0x310D80. Pad action 0x10 (sub_00125B10(0x10) at 0x4762E / 0x47803; Black, as in The Sims, whose FISH EYE
+// code is the same camera on action 16) plays sound 0xD9552AE4 and dispatches handler 13 (handler table at +0x48,
+// slot 0x7C = sub_00090730, filled at 0x95EDE). That handler calls sub_00017040, which switches the live camera
+// [cam+0x324] from mode 2 to the first-person mode 3 and back only while the byte is non-zero (cmp at 0x17040); with
+// it clear it only leaves mode 3. sub_00090730 also refuses while sub_00070460 or sub_00071EF0 say so (two players).
+namespace devflags {
+bool first_person_camera = false;
+}  // namespace devflags
+
+namespace {
+
+constexpr uint32_t kFirstPerson = kOptions + 0x148u;  // Cam_First_Per, 0x310D80
+
+// title thread, every frame: the options object exists once its code table is built (InGame's test without the latch)
+void ApplyDevFlags() {
+    if (!GuestPtr(kOptions, 0x150) || kernel::R16(kValidMask) == 0) return;
+    uint8_t* fp = static_cast<uint8_t*>(kernel::HostPtr(kFirstPerson));
+    const uint8_t want = devflags::first_person_camera ? 1 : 0;
+    if (*fp != want) {
+        *fp = want;
+        LOGR("devflags: Cam_First_Per = %u (first-person camera on Black %s)", want, want ? "enabled" : "disabled");
+    }
+}
+
+}  // namespace
+
+X86_EXTERN_FUNC(__imp__sub_00090730);
+
+// sub_00090730: the first-person pad handler (handler 13). Logged so a press can be seen in the log; the game's own code
+// decides everything.
+X86_FUNC(sub_00090730) {
+    uint32_t mode = 0xFFFFFFFFu;
+    const uint32_t cam_at = ctx.ecx + 0x130u;
+    if (GuestPtr(cam_at, 4)) {
+        const uint32_t cam = kernel::R32(cam_at);
+        if (cam && GuestPtr(cam + 0x324u, 4)) mode = kernel::R32(cam + 0x324u);
+    }
+    __imp__sub_00090730(ctx, base);
+    uint32_t after = 0xFFFFFFFFu;
+    if (GuestPtr(cam_at, 4)) {
+        const uint32_t cam = kernel::R32(cam_at);
+        if (cam && GuestPtr(cam + 0x324u, 4)) after = kernel::R32(cam + 0x324u);
+    }
+    LOGR("devflags: first-person handler, Cam_First_Per %u, camera mode %d -> %d",
+         GuestPtr(kFirstPerson, 1) ? *static_cast<const uint8_t*>(kernel::HostPtr(kFirstPerson)) : 0u, int(mode),
+         int(after));
+}
+
 X86_EXTERN_FUNC(__imp__sub_000122C0);
 
 // sub_000122C0: the application's per-frame update, whose first act on a fresh press is the game's own cheat-code
@@ -153,5 +206,6 @@ X86_FUNC(sub_000122C0) {
     static std::atomic<bool> reached{false};
     if (!reached.exchange(true, std::memory_order_relaxed)) LOGR("cheats: frame hook reached");
     if (g_toggle.load(std::memory_order_relaxed)) EnterPending(ctx);
+    ApplyDevFlags();
     __imp__sub_000122C0(ctx, base);
 }

@@ -64,6 +64,7 @@ struct Draft {
     int aspect = 0;  // app::kAspects
     int mouse_camera_speed = 100;
     bool mute_in_background = true;
+    bool first_person_camera = false;
     int language = 0;  // language::kChoices
 };
 Draft g_draft;
@@ -278,6 +279,7 @@ void SyncDraft() {
     g_draft.aspect = int(std::min(s.aspect, 2u));
     g_draft.mouse_camera_speed = int(kbm::mouse_camera_speed);
     g_draft.mute_in_background = kbm::mute_in_background;
+    g_draft.first_person_camera = devflags::first_person_camera;
     g_draft.language = int(language::choice);
     g_desktop = app::Desktop();
     g_status[0] = '\0';
@@ -304,6 +306,7 @@ void Apply() {
     s.aspect = uint32_t(g_draft.aspect);
     kbm::mouse_camera_speed = uint32_t(std::clamp(g_draft.mouse_camera_speed, 25, 400));
     kbm::mute_in_background = g_draft.mute_in_background;
+    devflags::first_person_camera = g_draft.first_person_camera;
     language::choice = uint32_t(g_draft.language);
     if (relayout) app::ApplyDisplay();
 }
@@ -503,6 +506,10 @@ void DrawSettings() {
         Row("Mute in background");
         ImGui::Checkbox("##mutebg", &g_draft.mute_in_background);
         Note("Silent while another window is active; the game keeps running.");
+        Row("First-person camera");
+        ImGui::Checkbox("##firstperson", &g_draft.first_person_camera);
+        Note("The game's own development camera, left off on the retail disc. In live mode Black "
+             "(RB / R1, key 1) enters and leaves it; not in two-player games.");
         ImGui::EndTable();
     }
     ImGui::SeparatorText("Cheats");
