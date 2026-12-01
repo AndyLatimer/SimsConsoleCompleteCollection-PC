@@ -1,10 +1,11 @@
 {
- "_doc": "Objetos de Los Urbz portados a Los Sims 2. Estado de cada uno en docs/estudio-port-objetos.md (seccion 'Objetos portados'). Uso: python tools/objport.py PAL_DATA URBZ_DATA tools/ports/urbz.json -o OUT. 'shaders': 'direct' (shader de Urbz convertido) o 'template' (plantilla de Sims 2 con la textura de Urbz). 'tanda' solo documenta. 'full': objeto funcional (art_full: todas las casillas que dibujan, estados y esqueleto de Urbz sobre la conducta de la base). 'tiles': suelos y paredes de Urbz al catalogo de Construir (port_tiles): category, floor_price, plantillas de shader de suelo/pared para los shaders que no se convierten.",
+ "_doc": "Objetos de Los Urbz portados a Los Sims 2. Estado de cada uno en docs/estudio-port-objetos.md (seccion 'Objetos portados'). Uso: python tools/objport.py PAL_DATA URBZ_DATA tools/ports/urbz.json -o OUT. 'shaders': 'direct' (shader de Urbz convertido) o 'template' (plantilla de Sims 2 con la textura de Urbz). 'tanda' solo documenta. 'full': objeto funcional (art_full: todas las casillas que dibujan, estados y esqueleto de Urbz sobre la conducta de la base). 'tiles': suelos y paredes de Urbz al catalogo de Construir (port_tiles): category, floor_price, plantillas de shader de suelo/pared para los shaders que no se convierten. 'states': grupo de Urbz para cada estado de la base (cuando el orden difiere: comodas, encimeras). 'extra_models': modelos de Urbz que el motor busca por nombre (piezas de fregadero de las encimeras). 'dst': nombre del clon; la tanda 6 usa zzzz_ para ir detras de todo lo anterior (las partidas guardan indices).",
  "defaults": {
   "shader_template": "art_wall_painting_plumbobwarhol",
   "icon_template": "art_wall_painting_01_action_queue",
   "shaders": "direct"
  },
+ "same_guid": ["lamp_wall_japanese", "plumbing_toilet_stall", "plumbing_sink_floor_public", "trashcan_interior_stainless", "electronics_vending_drink"],
  "objects": [
   {
    "model": "art_wall_poker_dogs",
@@ -171,7 +172,8 @@
    "model": "art_floor_ad_eyetoy_02",
    "base": "art_sculpture_japanese",
    "guid": "0x5A5A02A1",
-   "tanda": 2
+   "tanda": 2,
+   "lead_only": true
   },
   {
    "model": "art_floor_machine_claw",
@@ -1362,11 +1364,909 @@
    "guid": "0x5A5A0CE1",
    "full": true,
    "tanda": 5
+  },
+  {
+   "model": "rug_persian_2x1",
+   "base": "rug_modern_2x2",
+   "dst": "zzzz_rug_persian_2x1",
+   "guid": "0x5A5A0CF1",
+   "tanda": 6,
+   "full": true
+  },
+  {
+   "model": "rug_native_2x1",
+   "base": "rug_modern_2x2",
+   "dst": "zzzz_rug_native_2x1",
+   "guid": "0x5A5A0D01",
+   "tanda": 6,
+   "full": true
+  },
+  {
+   "model": "rug_tiger_2x1",
+   "base": "rug_modern_2x2",
+   "dst": "zzzz_rug_tiger_2x1",
+   "guid": "0x5A5A0D11",
+   "tanda": 6,
+   "full": true
+  },
+  {
+   "model": "rug_weave_2x2",
+   "base": "rug_modern_2x2",
+   "dst": "zzzz_rug_weave_2x2",
+   "guid": "0x5A5A0D21",
+   "tanda": 6,
+   "full": true
+  },
+  {
+   "model": "rug_deco_2x2",
+   "base": "rug_heart_3x3",
+   "dst": "zzzz_rug_deco_2x2",
+   "guid": "0x5A5A0D31",
+   "tanda": 6,
+   "full": true
+  },
+  {
+   "model": "transition_cas_armoire_deco",
+   "base": "transition_cas_dresser_groovy",
+   "states": [1, 0, 1, 2],
+   "dst": "zzzz_transition_cas_armoire_deco",
+   "guid": "0x5A5A0D41",
+   "tanda": 6,
+   "full": true
+  },
+  {
+   "model": "transition_cas_armoire_flimsy",
+   "base": "transition_cas_dresser_groovy",
+   "states": [1, 0, 1, 2],
+   "dst": "zzzz_transition_cas_armoire_flimsy",
+   "guid": "0x5A5A0D51",
+   "tanda": 6,
+   "full": true
+  },
+  {
+   "model": "transition_cas_armoire_industrial",
+   "base": "transition_cas_dresser_groovy",
+   "states": [1, 0, 1, 2],
+   "dst": "zzzz_transition_cas_armoire_industrial",
+   "guid": "0x5A5A0D61",
+   "tanda": 6,
+   "full": true
+  },
+  {
+   "model": "transition_cas_armoire_neon",
+   "base": "transition_cas_dresser_groovy",
+   "states": [1, 0, 1, 2],
+   "dst": "zzzz_transition_cas_armoire_neon",
+   "guid": "0x5A5A0D71",
+   "tanda": 6,
+   "full": true,
+   "pieces": {"0x37A63A5A": 1, "0x58BE5856": 2}
+  },
+  {
+   "model": "transition_cas_armoire_ornate",
+   "base": "transition_cas_dresser_groovy",
+   "states": [1, 0, 1, 2],
+   "dst": "zzzz_transition_cas_armoire_ornate",
+   "guid": "0x5A5A0D81",
+   "tanda": 6,
+   "full": true
+  },
+  {
+   "model": "transition_cas_armoire_plywood",
+   "base": "transition_cas_dresser_groovy",
+   "states": [1, 0, 1, 2],
+   "dst": "zzzz_transition_cas_armoire_plywood",
+   "guid": "0x5A5A0D91",
+   "tanda": 6,
+   "full": true
+  },
+  {
+   "model": "transition_cas_armoire_punk",
+   "base": "transition_cas_dresser_groovy",
+   "states": [1, 0, 1, 2],
+   "dst": "zzzz_transition_cas_armoire_punk",
+   "guid": "0x5A5A0DA1",
+   "tanda": 6,
+   "full": true
+  },
+  {
+   "model": "transition_cas_armoire_toolchest",
+   "base": "transition_cas_dresser_groovy",
+   "states": [1, 0, 1, 2],
+   "dst": "zzzz_transition_cas_armoire_toolchest",
+   "guid": "0x5A5A0DB1",
+   "tanda": 6,
+   "full": true
+  },
+  {
+   "model": "transition_cas_armoire_wiseguys",
+   "base": "transition_cas_dresser_groovy",
+   "states": [1, 0, 1, 2],
+   "dst": "zzzz_transition_cas_armoire_wiseguys",
+   "guid": "0x5A5A0DC1",
+   "tanda": 6,
+   "full": true
+  },
+  {
+   "model": "appliance_espresso_deco",
+   "base": "food_espresso_machine",
+   "dst": "zzzz_appliance_espresso_deco",
+   "guid": "0x5A5A0DD1",
+   "tanda": 6,
+   "full": true
+  },
+  {
+   "model": "appliance_espresso_foundry",
+   "base": "food_espresso_machine",
+   "dst": "zzzz_appliance_espresso_foundry",
+   "guid": "0x5A5A0DE1",
+   "tanda": 6,
+   "full": true
+  },
+  {
+   "model": "appliance_fridge_retro",
+   "base": "refrigerator_modern",
+   "dst": "zzzz_appliance_fridge_retro",
+   "guid": "0x5A5A0DF1",
+   "tanda": 6,
+   "full": true
+  },
+  {
+   "model": "appliance_stove_retro",
+   "base": "stove_modern",
+   "dst": "zzzz_appliance_stove_retro",
+   "guid": "0x5A5A0E01",
+   "tanda": 6,
+   "full": true
+  },
+  {
+   "model": "plant_floor_potted_palm",
+   "base": "plant_floor_cactus",
+   "dst": "zzzz_plant_floor_potted_palm",
+   "guid": "0x5A5A0E11",
+   "tanda": 6,
+   "full": true
+  },
+  {
+   "model": "counter_butcher_block",
+   "base": "counter_cheap1",
+   "states": [0, 0, 0],
+   "extra_models": ["counter_butcher_block_straight_sink_base", "counter_butcher_block_straight_sink_countertop"],
+   "dst": "zzzz_counter_butcher_block",
+   "guid": "0x5A5A0E21",
+   "tanda": 6,
+   "full": true
+  },
+  {
+   "model": "counter_industrial",
+   "base": "counter_cheap1",
+   "states": [0, 0, 0],
+   "extra_models": ["counter_industrial_straight_sink_base", "counter_industrial_straight_sink_countertop"],
+   "dst": "zzzz_counter_industrial",
+   "guid": "0x5A5A0E31",
+   "tanda": 6,
+   "full": true
+  },
+  {
+   "model": "counter_japanese",
+   "base": "counter_cheap1",
+   "states": [0, 0, 0],
+   "extra_models": ["counter_japanese_straight_sink_base", "counter_japanese_straight_sink_countertop"],
+   "dst": "zzzz_counter_japanese",
+   "guid": "0x5A5A0E41",
+   "tanda": 6,
+   "full": true
+  },
+  {
+   "model": "counter_neon",
+   "base": "counter_cheap1",
+   "states": [0, 0, 0],
+   "extra_models": ["counter_neon_straight_sink_base", "counter_neon_straight_sink_countertop"],
+   "dst": "zzzz_counter_neon",
+   "guid": "0x5A5A0E51",
+   "tanda": 6,
+   "full": true
+  },
+  {
+   "model": "counter_nightclub",
+   "base": "counter_cheap1",
+   "states": [0, 0, 0],
+   "extra_models": ["counter_nightclub_straight_sink_base", "counter_nightclub_straight_sink_countertop"],
+   "dst": "zzzz_counter_nightclub",
+   "guid": "0x5A5A0E61",
+   "tanda": 6,
+   "full": true
+  },
+  {
+   "model": "counter_punk",
+   "base": "counter_cheap1",
+   "states": [0, 0, 0],
+   "extra_models": ["counter_punk_straight_sink_base", "counter_punk_straight_sink_countertop"],
+   "dst": "zzzz_counter_punk",
+   "guid": "0x5A5A0E71",
+   "tanda": 6,
+   "full": true
+  },
+  {
+   "model": "counter_slat_board",
+   "base": "counter_cheap1",
+   "states": [0, 0, 0],
+   "extra_models": ["counter_slat_board_straight_sink_base", "counter_slat_board_straight_sink_countertop"],
+   "dst": "zzzz_counter_slat_board",
+   "guid": "0x5A5A0E81",
+   "tanda": 6,
+   "full": true
+  },
+  {
+   "model": "counter_toolchest",
+   "base": "counter_cheap1",
+   "states": [0, 0, 0],
+   "extra_models": ["counter_toolchest_straight_sink_base", "counter_toolchest_straight_sink_countertop"],
+   "dst": "zzzz_counter_toolchest",
+   "guid": "0x5A5A0E91",
+   "tanda": 6,
+   "full": true
+  },
+  {
+   "model": "counter_wiseguys",
+   "base": "counter_cheap1",
+   "states": [0, 0, 0],
+   "extra_models": ["counter_wiseguys_straight_sink_base", "counter_wiseguys_straight_sink_countertop"],
+   "dst": "zzzz_counter_wiseguys",
+   "guid": "0x5A5A0EA1",
+   "tanda": 6,
+   "full": true
+  },
+  {
+   "model": "scenery_floor_orangecone",
+   "base": "art_sculpture_japanese",
+   "dst": "zzzz_scenery_floor_orangecone",
+   "guid": "0x5A5A0EB1",
+   "tanda": 6
+  },
+  {
+   "model": "scenery_floor_roofvent",
+   "base": "art_sculpture_japanese",
+   "dst": "zzzz_scenery_floor_roofvent",
+   "guid": "0x5A5A0EC1",
+   "tanda": 6
+  },
+  {
+   "model": "scenery_floor_ventpipe",
+   "base": "art_sculpture_japanese",
+   "dst": "zzzz_scenery_floor_ventpipe",
+   "guid": "0x5A5A0ED1",
+   "tanda": 6
+  },
+  {
+   "model": "scenery_parkingmeter",
+   "base": "art_sculpture_japanese",
+   "dst": "zzzz_scenery_parkingmeter",
+   "guid": "0x5A5A0EE1",
+   "tanda": 6
+  },
+  {
+   "model": "scenery_pillar_brick",
+   "base": "art_sculpture_japanese",
+   "dst": "zzzz_scenery_pillar_brick",
+   "guid": "0x5A5A0EF1",
+   "tanda": 6
+  },
+  {
+   "model": "scenery_pillar_ibeam",
+   "base": "art_sculpture_japanese",
+   "dst": "zzzz_scenery_pillar_ibeam",
+   "guid": "0x5A5A0F01",
+   "tanda": 6
+  },
+  {
+   "model": "scenery_pillar_japanese",
+   "base": "art_sculpture_japanese",
+   "dst": "zzzz_scenery_pillar_japanese",
+   "guid": "0x5A5A0F11",
+   "tanda": 6
+  },
+  {
+   "model": "scenery_streetdetail_01",
+   "base": "art_sculpture_japanese",
+   "dst": "zzzz_scenery_streetdetail_01",
+   "guid": "0x5A5A0F21",
+   "tanda": 6
+  },
+ {
+  "model": "plumbing_fountain_dh",
+  "base": "plumbing_fountain_love",
+  "dst": "zzzzz_plumbing_fountain_dh",
+  "guid": "0x5A5A0F31",
+  "tanda": 7,
+  "full": true,
+  "price": 550
+ },
+ {
+  "model": "plumbing_fountain_grinding",
+  "base": "plumbing_fountain_love",
+  "dst": "zzzzz_plumbing_fountain_grinding",
+  "guid": "0x5A5A0F51",
+  "tanda": 7,
+  "full": true,
+  "price": 550,
+  "texts": {"es": {"name": "Fuente industrial de ladrillo", "desc": "Una fuente de ladrillo y acero con aire de fábrica, sacada de un barrio industrial. El agua corre igual de bien. Traída de Los Urbz.", "cat": "Fuente"}, "en-us": {"name": "Brick Industrial Fountain", "desc": "A brick-and-steel fountain with a factory feel, straight from an industrial district. The water flows just as nicely. Brought over from The Urbz.", "cat": "Fountain"}, "en-gb": {"name": "Brick Industrial Fountain", "desc": "A brick-and-steel fountain with a factory feel, straight from an industrial district. The water flows just as nicely. Brought over from The Urbz.", "cat": "Fountain"}}
+ },
+ {
+  "model": "electronics_tv_milkcrate",
+  "base": "electronics_tv_cheap_stand",
+  "dst": "zzzzz_electronics_tv_milkcrate",
+  "guid": "0x5A5A0F71",
+  "tanda": 7,
+  "full": true,
+  "states": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   1
+  ]
+ },
+ {
+  "model": "electronics_tv_biker_1x3",
+  "base": "electronics_tv_cheap_stand",
+  "dst": "zzzzz_electronics_tv_biker_1x3",
+  "guid": "0x5A5A0F81",
+  "tanda": 7,
+  "full": true,
+  "states": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   1
+  ]
+ },
+ {
+  "model": "plumbing_stall_cozmo",
+  "base": "plumbing_toilet_stall",
+  "dst": "zzzzz_plumbing_stall_cozmo",
+  "guid": "0x5A5A0F91",
+  "tanda": 7,
+  "full": true,
+  "price": 400
+ },
+ {
+  "model": "door_elevator_ornate",
+  "base": "door_plain",
+  "dst": "zzzzz_door_elevator_ornate",
+  "guid": "0x5A5A0FA1",
+  "tanda": 7,
+  "full": true,
+  "texts": {
+   "es": {
+    "name": "Puerta de ascensor ornamentada",
+    "desc": "Puerta de ascensor de latón labrado, sacada del vestíbulo de un edificio de lujo. No lleva a ningún ascensor, pero da mucha categoría. Traída de Los Urbz.",
+    "cat": "Puerta"
+   },
+   "en-us": {
+    "name": "Ornate Elevator Door",
+    "desc": "A wrought-brass elevator door from a swanky lobby. It leads to no elevator, but it adds a lot of class. Brought over from The Urbz.",
+    "cat": "Door"
+   },
+   "en-gb": {
+    "name": "Ornate Elevator Door",
+    "desc": "A wrought-brass elevator door from a swanky lobby. It leads to no elevator, but it adds a lot of class. Brought over from The Urbz.",
+    "cat": "Door"
+   }
   }
+ },
+ {
+  "model": "window_chainfence",
+  "base": "window_4panemix",
+  "dst": "zzzzz_window_chainfence",
+  "guid": "0x5A5A0FB1",
+  "tanda": 7,
+  "full": true,
+  "texts": {
+   "es": {
+    "desc": "Una alambrada metálica a modo de ventana: deja pasar la luz y las miradas. Traída de Los Urbz."
+   },
+   "en-us": {
+    "desc": "A chain-link fence used as a window: lets the light and the looks through. Brought over from The Urbz."
+   },
+   "en-gb": {
+    "desc": "A chain-link fence used as a window: lets the light and the looks through. Brought over from The Urbz."
+   }
+  }
+ },
+ {
+  "model": "lamp_auto_01",
+  "base": "lamp_floor_modern",
+  "dst": "zzzzz_lamp_auto_01",
+  "guid": "0x5A5A0FC1",
+  "tanda": 7,
+  "full": true,
+  "texts": {
+   "es": {
+    "name": "Farola urbana",
+    "desc": "Farola de calle para alumbrar el jardín o la acera como en plena ciudad. Traída de Los Urbz.",
+    "cat": "Farola"
+   },
+   "en-us": {
+    "name": "Street Lamp",
+    "desc": "A city street lamp to light up your yard or sidewalk. Brought over from The Urbz.",
+    "cat": "Street Lamp"
+   },
+   "en-gb": {
+    "name": "Street Lamp",
+    "desc": "A city street lamp to light up your yard or sidewalk. Brought over from The Urbz.",
+    "cat": "Street Lamp"
+   }
+  }
+ },
+ {
+  "model": "plant_counter_banzia",
+  "base": "art_plant_wild",
+  "dst": "zzzzz_plant_counter_banzia",
+  "guid": "0x5A5A0FD1",
+  "tanda": 7,
+  "full": true
+ },
+ {
+  "model": "plant_counter_cactus",
+  "base": "art_plant_wild",
+  "dst": "zzzzz_plant_counter_cactus",
+  "guid": "0x5A5A0FE1",
+  "tanda": 7,
+  "full": true
+ },
+ {
+  "model": "plant_counter_fern",
+  "base": "art_plant_wild",
+  "dst": "zzzzz_plant_counter_fern",
+  "guid": "0x5A5A0FF1",
+  "tanda": 7,
+  "full": true
+ },
+ {
+  "model": "plant_counter_ficus",
+  "base": "art_plant_wild",
+  "dst": "zzzzz_plant_counter_ficus",
+  "guid": "0x5A5A1001",
+  "tanda": 7,
+  "full": true,
+  "texts": {
+   "es": {
+    "cat": "Planta"
+   }
+  }
+ },
+ {
+  "model": "plant_counter_flowering",
+  "base": "art_plant_wild",
+  "dst": "zzzzz_plant_counter_flowering",
+  "guid": "0x5A5A1011",
+  "tanda": 7,
+  "full": true,
+  "texts": {
+   "es": {
+    "cat": "Planta"
+   }
+  }
+ },
+ {
+  "model": "plant_counter_leafy",
+  "base": "art_plant_wild",
+  "dst": "zzzzz_plant_counter_leafy",
+  "guid": "0x5A5A1021",
+  "tanda": 7,
+  "full": true,
+  "texts": {
+   "es": {
+    "cat": "Planta"
+   }
+  }
+ },
+ {
+  "model": "plant_table_fern",
+  "base": "art_plant_wild",
+  "dst": "zzzzz_plant_table_fern",
+  "guid": "0x5A5A1031",
+  "tanda": 7,
+  "full": true,
+  "texts": {
+   "es": {
+    "cat": "Planta"
+   }
+  }
+ },
+ {
+  "model": "scenery_floor_antenna",
+  "base": "art_sculpture_japanese",
+  "dst": "zzzzz_scenery_floor_antenna",
+  "guid": "0x5A5A1041",
+  "tanda": 7
+ },
+ {
+  "model": "scenery_floor_clothesline",
+  "base": "art_sculpture_japanese",
+  "dst": "zzzzz_scenery_floor_clothesline",
+  "guid": "0x5A5A1051",
+  "tanda": 7
+ },
+ {
+  "model": "scenery_floor_planks",
+  "base": "art_sculpture_japanese",
+  "dst": "zzzzz_scenery_floor_planks",
+  "guid": "0x5A5A1061",
+  "tanda": 7,
+  "texts": {
+   "es": {
+    "name": "Tablones",
+    "desc": "Un montón de tablones de obra, para dar a tu solar ese aire de «estamos de reformas». Traída de Los Urbz.",
+    "cat": "Decoración"
+   },
+   "en-us": {
+    "name": "Planks",
+    "desc": "A pile of building planks that gives your lot that under-construction look. Brought over from The Urbz.",
+    "cat": "Decoration"
+   },
+   "en-gb": {
+    "name": "Planks",
+    "desc": "A pile of building planks that gives your lot that under-construction look. Brought over from The Urbz.",
+    "cat": "Decoration"
+   }
+  }
+ },
+ {
+  "model": "scenery_neon_walkway",
+  "base": "art_sculpture_japanese",
+  "dst": "zzzzz_scenery_neon_walkway",
+  "guid": "0x5A5A1071",
+  "tanda": 7
+ },
+ {
+  "model": "electronics_arcade_pachinko",
+  "base": "electronics_arcade_01",
+  "dst": "zzzzzf_electronics_arcade_pachinko",
+  "guid": "0x5A5A1081",
+  "first_texture": true,
+  "tanda": 8,
+  "full": true,
+  "texts": {
+   "es": {
+    "name": "Máquina de pachinko",
+    "desc": "Bolitas plateadas, luces de neón y mucho ruido: la máquina de pachinko de los salones de Neon East. Traída de Los Urbz.",
+    "cat": "Recreativa"
+   },
+   "en-us": {
+    "name": "Pachinko Machine",
+    "desc": "Silver balls, neon lights and plenty of noise: the pachinko machine from the Neon East parlours. Brought over from The Urbz.",
+    "cat": "Arcade"
+   },
+   "en-gb": {
+    "name": "Pachinko Machine",
+    "desc": "Silver balls, neon lights and plenty of noise: the pachinko machine from the Neon East parlours. Brought over from The Urbz.",
+    "cat": "Arcade"
+   }
+  }
+ },
+ {
+  "model": "electronics_dancemachine",
+  "base": "electronics_stereo_djbooth",
+  "dst": "zzzzzf_electronics_dancemachine",
+  "guid": "0x5A5A1091",
+  "tanda": 8,
+  "full": true,
+  "texts": {
+   "es": {
+    "name": "Máquina de baile",
+    "desc": "Pisa las flechas al ritmo de la música. Pide reflejos, aguante y nada de vergüenza. Traída de Los Urbz.",
+    "cat": "Electrónica"
+   },
+   "en-us": {
+    "name": "Dance Machine",
+    "desc": "Step on the arrows to the beat. It takes reflexes, stamina and no shame at all. Brought over from The Urbz.",
+    "cat": "Electronics"
+   },
+   "en-gb": {
+    "name": "Dance Machine",
+    "desc": "Step on the arrows to the beat. It takes reflexes, stamina and no shame at all. Brought over from The Urbz.",
+    "cat": "Electronics"
+   }
+  }
+ },
+ {
+  "model": "door_bouncer",
+  "base": "door_plain",
+  "dst": "zzzzzf_door_bouncer",
+  "guid": "0x5A5A10A1",
+  "tanda": 8,
+  "full": true,
+  "texts": {
+   "es": {
+    "name": "Puerta del portero",
+    "desc": "La puerta del club de Neon East. Aquí no hay portero que la vigile, así que entra quien quiere. Traída de Los Urbz.",
+    "cat": "Puerta"
+   },
+   "en-us": {
+    "name": "Bouncer Door",
+    "desc": "The Neon East club door. No bouncer guards it here, so anyone can walk in. Brought over from The Urbz.",
+    "cat": "Door"
+   },
+   "en-gb": {
+    "name": "Bouncer Door",
+    "desc": "The Neon East club door. No bouncer guards it here, so anyone can walk in. Brought over from The Urbz.",
+    "cat": "Door"
+   }
+  }
+ },
+ {
+  "model": "trash_bottomless_dumpster",
+  "base": "trashcan_outdoor_bottomless",
+  "dst": "zzzzzf_trash_bottomless_dumpster",
+  "guid": "0x5A5A10B1",
+  "tanda": 8,
+  "full": true,
+  "lead_only": true,
+  "texts": {
+   "es": {
+    "name": "Contenedor sin fondo",
+    "desc": "Un contenedor de la calle que nunca se llena. Nadie sabe adónde va la basura. Traído de Los Urbz.",
+    "cat": "Papelera"
+   },
+   "en-us": {
+    "name": "Bottomless Dumpster",
+    "desc": "A street dumpster that never fills up. Nobody knows where the rubbish goes. Brought over from The Urbz.",
+    "cat": "Trash"
+   },
+   "en-gb": {
+    "name": "Bottomless Dumpster",
+    "desc": "A street dumpster that never fills up. Nobody knows where the rubbish goes. Brought over from The Urbz.",
+    "cat": "Trash"
+   }
+  }
+ },
+ {
+  "model": "plumbing_hydrant",
+  "base": "scenery_fire_hydrant",
+  "dst": "zzzzzf_plumbing_hydrant",
+  "guid": "0x5A5A10C1",
+  "full": true,
+  "static": true,
+  "template": "scenery_tree_boxwood",
+  "tanda": 8,
+  "lead_only": true,
+  "texts": {
+   "es": {
+    "name": "Boca de riego",
+    "desc": "Boca de riego de la ciudad, roja y abollada. Los perros la adoran. Traída de Los Urbz.",
+    "cat": "Decoración"
+   },
+   "en-us": {
+    "name": "Fire Hydrant",
+    "desc": "A red, dented city fire hydrant. Dogs love it. Brought over from The Urbz.",
+    "cat": "Decoration"
+   },
+   "en-gb": {
+    "name": "Fire Hydrant",
+    "desc": "A red, dented city fire hydrant. Dogs love it. Brought over from The Urbz.",
+    "cat": "Decoration"
+   }
+  }
+ },
+ {
+  "model": "scenery_manholecover",
+  "base": "scenery_sewer_grate",
+  "dst": "zzzzzf_scenery_manholecover",
+  "guid": "0x5A5A10D1",
+  "full": true,
+  "template": "scenery_tree_boxwood",
+  "tanda": 8,
+  "texts": {
+   "es": {
+    "name": "Tapa de alcantarilla",
+    "desc": "Tapa de hierro fundido de la red de alcantarillas de Neon East. Traída de Los Urbz.",
+    "cat": "Decoración"
+   },
+   "en-us": {
+    "name": "Manhole Cover",
+    "desc": "A cast-iron cover from the Neon East sewers. Brought over from The Urbz.",
+    "cat": "Decoration"
+   },
+   "en-gb": {
+    "name": "Manhole Cover",
+    "desc": "A cast-iron cover from the Neon East sewers. Brought over from The Urbz.",
+    "cat": "Decoration"
+   }
+  }
+ },
+ {
+  "model": "scenery_sidewalk_grate",
+  "base": "scenery_sewer_grate",
+  "dst": "zzzzzf_scenery_sidewalk_grate",
+  "guid": "0x5A5A10E1",
+  "full": true,
+  "template": "scenery_tree_boxwood",
+  "tanda": 8,
+  "lead_only": true,
+  "texts": {
+   "es": {
+    "name": "Rejilla de acera",
+    "desc": "Rejilla de ventilación del metro: sale aire caliente cuando pasa el tren. Traída de Los Urbz.",
+    "cat": "Decoración"
+   },
+   "en-us": {
+    "name": "Sidewalk Grate",
+    "desc": "A subway vent grate: warm air blows up when a train goes by. Brought over from The Urbz.",
+    "cat": "Decoration"
+   },
+   "en-gb": {
+    "name": "Sidewalk Grate",
+    "desc": "A subway vent grate: warm air blows up when a train goes by. Brought over from The Urbz.",
+    "cat": "Decoration"
+   }
+  }
+ },
+ {
+  "model": "electronics_ravetower",
+  "base": "placeholder_box_3x3",
+  "dst": "zzzzzf_electronics_ravetower",
+  "guid": "0x5A5A10F1",
+  "full": true,
+  "static": true,
+  "template": "rug_expensive",
+  "start": [4096, 1],
+  "tanda": 8,
+  "texts": {
+   "es": {
+    "name": "Torre de rave",
+    "desc": "Columna de altavoces y luces de las fiestas de Neon East. De adorno, pero impone. Traída de Los Urbz.",
+    "cat": "Decoración"
+   },
+   "en-us": {
+    "name": "Rave Tower",
+    "desc": "A tower of speakers and lights from the Neon East parties. Just for show, but it looks the part. Brought over from The Urbz.",
+    "cat": "Decoration"
+   },
+   "en-gb": {
+    "name": "Rave Tower",
+    "desc": "A tower of speakers and lights from the Neon East parties. Just for show, but it looks the part. Brought over from The Urbz.",
+    "cat": "Decoration"
+   }
+  }
+ },
+ {
+  "model": "job_sushi_whizz",
+  "base": "placeholder_box_2x3",
+  "dst": "zzzzzf_job_sushi_whizz",
+  "guid": "0x5A5A1101",
+  "full": true,
+  "static": true,
+  "template": "table_modern_3x2",
+  "start": [4096, 1],
+  "tanda": 8,
+  "texts": {
+   "es": {
+    "name": "Barra de sushi",
+    "desc": "La cinta de sushi del Sushi Whizz de Neon East. Aquí solo hace bonito. Traída de Los Urbz.",
+    "cat": "Decoración"
+   },
+   "en-us": {
+    "name": "Sushi Bar",
+    "desc": "The conveyor belt from the Neon East Sushi Whizz. Here it is just for looks. Brought over from The Urbz.",
+    "cat": "Decoration"
+   },
+   "en-gb": {
+    "name": "Sushi Bar",
+    "desc": "The conveyor belt from the Neon East Sushi Whizz. Here it is just for looks. Brought over from The Urbz.",
+    "cat": "Decoration"
+   }
+  }
+ },
+ {
+  "model": "scenery_dumpster",
+  "base": "placeholder_box_1x2",
+  "dst": "zzzzzf_scenery_dumpster",
+  "guid": "0x5A5A1111",
+  "template": "scenery_shrub_2x1",
+  "start": [4096, 1],
+  "tanda": 8,
+  "texts": {
+   "es": {
+    "name": "Contenedor de basura",
+    "desc": "Un contenedor metálico de callejón, con su olor y todo. Traído de Los Urbz.",
+    "cat": "Decoración"
+   },
+   "en-us": {
+    "name": "Dumpster",
+    "desc": "A metal alley dumpster, smell included. Brought over from The Urbz.",
+    "cat": "Decoration"
+   },
+   "en-gb": {
+    "name": "Dumpster",
+    "desc": "A metal alley dumpster, smell included. Brought over from The Urbz.",
+    "cat": "Decoration"
+   }
+  }
+ },
+ {
+  "model": "transition_subwaystairs_neon_east",
+  "base": "scenery_wall_western_01",
+  "dst": "zzzzzf_transition_subwaystairs_neon_east",
+  "guid": "0x5A5A1121",
+  "tanda": 8,
+  "texts": {
+   "es": {
+    "name": "Escaleras del metro",
+    "desc": "La boca de metro de Neon East. Los trenes no paran aquí: para viajar, coge un taxi. Traída de Los Urbz.",
+    "cat": "Decoración"
+   },
+   "en-us": {
+    "name": "Subway Stairs",
+    "desc": "The Neon East subway entrance. No trains stop here: take a taxi to travel. Brought over from The Urbz.",
+    "cat": "Decoration"
+   },
+   "en-gb": {
+    "name": "Subway Stairs",
+    "desc": "The Neon East subway entrance. No trains stop here: take a taxi to travel. Brought over from The Urbz.",
+    "cat": "Decoration"
+   }
+  }
+ },
+ {
+  "model": "scenery_newspaper_machine",
+  "base": "art_sculpture_contemporary",
+  "dst": "zzzzzf_scenery_newspaper_machine",
+  "guid": "0x5A5A1131",
+  "full": true,
+  "tanda": 8,
+  "texts": {
+   "es": {
+    "name": "Máquina de periódicos",
+    "desc": "Expendedora de periódicos de la esquina, sin periódicos dentro. Traída de Los Urbz.",
+    "cat": "Decoración"
+   },
+   "en-us": {
+    "name": "Newspaper Machine",
+    "desc": "A street-corner newspaper box, with no newspapers in it. Brought over from The Urbz.",
+    "cat": "Decoration"
+   },
+   "en-gb": {
+    "name": "Newspaper Machine",
+    "desc": "A street-corner newspaper box, with no newspapers in it. Brought over from The Urbz.",
+    "cat": "Decoration"
+   }
+  }
+ },
+ {
+  "model": "shop_counter_cashregister_1x1",
+  "base": "art_sculpture_contemporary",
+  "dst": "zzzzzf_shop_counter_cashregister_1x1",
+  "guid": "0x5A5A1141",
+  "tanda": 8,
+  "texts": {
+   "es": {
+    "name": "Caja registradora",
+    "desc": "El mostrador con caja de las tiendas de Neon East. Traído de Los Urbz.",
+    "cat": "Decoración"
+   },
+   "en-us": {
+    "name": "Cash Register",
+    "desc": "The register counter from the Neon East shops. Brought over from The Urbz.",
+    "cat": "Decoration"
+   },
+   "en-gb": {
+    "name": "Cash Register",
+    "desc": "The register counter from the Neon East shops. Brought over from The Urbz.",
+    "cat": "Decoration"
+   }
+  }
+ }
  ],
  "tiles": {
   "category": 1,
   "floor_price": 10,
+  "floor_indices": [11, 59],
+  "wall_indices": [23],
   "floors_shader_template": "floor_wood_light",
   "walls_shader_template": "walls_house_01"
  },

@@ -1,0 +1,1255 @@
+{
+ "source": "bo",
+ "prefix": "zzzzzb_",
+ "defaults": {
+  "shader_template": "art_wall_painting_plumbobwarhol",
+  "icon_template": "art_wall_painting_01_action_queue",
+  "shaders": "direct"
+ },
+ "objects": [
+  {
+   "model": "art_painting_c_anime",
+   "base": "art_painting_x_landscape_1wide",
+   "full": true,
+   "guid": "0x5A5B0101",
+   "tanda": 1
+  },
+  {
+   "model": "art_sculpture_skeleton",
+   "base": "art_sculpture_brain",
+   "full": true,
+   "guid": "0x5A5B0111",
+   "tanda": 1
+  },
+  {
+   "model": "seating_chair_dining_heart",
+   "base": "seating_chair_dining_expensive",
+   "full": true,
+   "guid": "0x5A5B0121",
+   "tanda": 1
+  },
+  {
+   "model": "seating_chair_livingroom_camo",
+   "base": "seating_chair_comfy_egg",
+   "full": true,
+   "guid": "0x5A5B0131",
+   "tanda": 1
+  },
+  {
+   "model": "seating_sofa_loveseat_leather_red",
+   "base": "seating_sofa_loveseat_groovy",
+   "full": true,
+   "guid": "0x5A5B0141",
+   "tanda": 1
+  },
+  {
+   "model": "seating_sofa_couch_x_blackleather",
+   "base": "seating_sofa_expensive_3x1",
+   "full": true,
+   "guid": "0x5A5B0151",
+   "tanda": 1
+  },
+  {
+   "model": "table_end_c_wicker",
+   "base": "table_end_groovy_1x1",
+   "full": true,
+   "guid": "0x5A5B0161",
+   "tanda": 1
+  },
+  {
+   "model": "table_dining_2x2_glass",
+   "base": "table_dining_cheap_red_2x2",
+   "full": true,
+   "guid": "0x5A5B0171",
+   "tanda": 1
+  },
+  {
+   "model": "plant_flower_tulips",
+   "base": "plant_floor_lobby",
+   "full": true,
+   "guid": "0x5A5B0181",
+   "tanda": 1
+  },
+  {
+   "model": "plant_shrub_hibiscus",
+   "base": "scenery_tree_boxwood",
+   "full": true,
+   "guid": "0x5A5B0191",
+   "tanda": 1
+  },
+  {
+   "model": "rug_c_furry_happy",
+   "base": "rug_heart_3x3",
+   "full": true,
+   "guid": "0x5A5B01A1",
+   "tanda": 1
+  },
+  {
+   "model": "plumbing_sink_pedestal",
+   "base": "plumbing_sink_floor_ornate",
+   "full": true,
+   "guid": "0x5A5B01B1",
+   "tanda": 1
+  },
+  {
+   "model": "window_heart",
+   "base": "window_4panemix",
+   "full": true,
+   "guid": "0x5A5B01C1",
+   "tanda": 1
+  },
+  {
+   "model": "art_fountain",
+   "base": "art_sculpture_birdbath",
+   "full": true,
+   "guid": "0x5A5B01D1",
+   "tanda": 2,
+   "dst": "zzzzzc_art_fountain"
+  },
+  {
+   "model": "art_painting_c_abstract_clouds",
+   "base": "art_painting_x_landscape_1wide",
+   "full": true,
+   "guid": "0x5A5B01E1",
+   "tanda": 2,
+   "dst": "zzzzzc_art_painting_c_abstract_clouds"
+  },
+  {
+   "model": "art_painting_c_flowerpanels",
+   "base": "art_painting_x_landscape_1wide",
+   "full": true,
+   "guid": "0x5A5B01F1",
+   "tanda": 2,
+   "dst": "zzzzzc_art_painting_c_flowerpanels"
+  },
+  {
+   "model": "art_painting_c_gallery",
+   "base": "art_painting_x_landscape_1wide",
+   "full": true,
+   "guid": "0x5A5B0201",
+   "tanda": 2,
+   "dst": "zzzzzc_art_painting_c_gallery"
+  },
+  {
+   "model": "art_painting_c_sign_danger",
+   "base": "art_painting_x_landscape_1wide",
+   "full": true,
+   "guid": "0x5A5B0211",
+   "tanda": 2,
+   "dst": "zzzzzc_art_painting_c_sign_danger"
+  },
+  {
+   "model": "art_painting_c_sign_hazmat",
+   "base": "art_painting_x_landscape_1wide",
+   "full": true,
+   "guid": "0x5A5B0221",
+   "tanda": 2,
+   "dst": "zzzzzc_art_painting_c_sign_hazmat"
+  },
+  {
+   "model": "art_painting_c_unicorn",
+   "base": "art_painting_x_landscape_1wide",
+   "full": true,
+   "guid": "0x5A5B0231",
+   "tanda": 2,
+   "dst": "zzzzzc_art_painting_c_unicorn"
+  },
+  {
+   "model": "art_painting_heavymetal",
+   "base": "art_painting_x_landscape_1wide",
+   "full": true,
+   "guid": "0x5A5B0241",
+   "tanda": 2,
+   "dst": "zzzzzc_art_painting_heavymetal"
+  },
+  {
+   "model": "art_painting_m_abstract_colorfield",
+   "base": "art_painting_x_landscape_1wide",
+   "full": true,
+   "guid": "0x5A5B0251",
+   "tanda": 2,
+   "dst": "zzzzzc_art_painting_m_abstract_colorfield"
+  },
+  {
+   "model": "art_painting_psychedelic_small",
+   "base": "art_painting_x_landscape_1wide",
+   "full": true,
+   "guid": "0x5A5B0261",
+   "tanda": 2,
+   "dst": "zzzzzc_art_painting_psychedelic_small"
+  },
+  {
+   "model": "art_painting_stilllife",
+   "base": "art_painting_x_landscape_1wide",
+   "full": true,
+   "guid": "0x5A5B0271",
+   "tanda": 2,
+   "dst": "zzzzzc_art_painting_stilllife"
+  },
+  {
+   "model": "art_painting_x_abstract_miro",
+   "base": "art_painting_x_landscape_1wide",
+   "full": true,
+   "guid": "0x5A5B0281",
+   "tanda": 2,
+   "dst": "zzzzzc_art_painting_x_abstract_miro"
+  },
+  {
+   "model": "art_painting_x_coatofarms",
+   "base": "art_painting_x_landscape_1wide",
+   "full": true,
+   "guid": "0x5A5B0291",
+   "tanda": 2,
+   "dst": "zzzzzc_art_painting_x_coatofarms"
+  },
+  {
+   "model": "art_painting_x_retro_popgirl",
+   "base": "art_painting_x_landscape_1wide",
+   "full": true,
+   "guid": "0x5A5B02A1",
+   "tanda": 2,
+   "dst": "zzzzzc_art_painting_x_retro_popgirl"
+  },
+  {
+   "model": "art_painting_x_retro_warhol",
+   "base": "art_painting_x_landscape_1wide",
+   "full": true,
+   "guid": "0x5A5B02B1",
+   "tanda": 2,
+   "dst": "zzzzzc_art_painting_x_retro_warhol"
+  },
+  {
+   "model": "art_painting_x_rhino",
+   "base": "art_painting_x_landscape_1wide",
+   "full": true,
+   "guid": "0x5A5B02C1",
+   "tanda": 2,
+   "dst": "zzzzzc_art_painting_x_rhino"
+  },
+  {
+   "model": "art_painting_x_stillife",
+   "base": "art_painting_x_landscape_1wide",
+   "full": true,
+   "guid": "0x5A5B02D1",
+   "tanda": 2,
+   "dst": "zzzzzc_art_painting_x_stillife"
+  },
+  {
+   "model": "art_sculpture_abstract_euclidian",
+   "base": "art_sculpture_brain",
+   "full": true,
+   "guid": "0x5A5B02E1",
+   "tanda": 2,
+   "dst": "zzzzzc_art_sculpture_abstract_euclidian"
+  },
+  {
+   "model": "art_sculpture_c_animating",
+   "base": "art_sculpture_brain",
+   "full": true,
+   "guid": "0x5A5B02F1",
+   "tanda": 2,
+   "dst": "zzzzzc_art_sculpture_c_animating"
+  },
+  {
+   "model": "art_sculpture_c_rosevase",
+   "base": "art_sculpture_brain",
+   "full": true,
+   "guid": "0x5A5B0301",
+   "tanda": 2,
+   "dst": "zzzzzc_art_sculpture_c_rosevase"
+  },
+  {
+   "model": "art_sculpture_column_marble_white",
+   "base": "art_sculpture_brain",
+   "full": true,
+   "guid": "0x5A5B0311",
+   "tanda": 2,
+   "dst": "zzzzzc_art_sculpture_column_marble_white"
+  },
+  {
+   "model": "art_sculpture_column_scaffold",
+   "base": "art_sculpture_brain",
+   "full": true,
+   "guid": "0x5A5B0321",
+   "tanda": 2,
+   "dst": "zzzzzc_art_sculpture_column_scaffold"
+  },
+  {
+   "model": "art_sculpture_m_headinjar",
+   "base": "art_sculpture_brain",
+   "full": true,
+   "guid": "0x5A5B0331",
+   "tanda": 2,
+   "dst": "zzzzzc_art_sculpture_m_headinjar"
+  },
+  {
+   "model": "art_sculpture_pipe_ventilation",
+   "base": "art_sculpture_brain",
+   "full": true,
+   "guid": "0x5A5B0341",
+   "tanda": 2,
+   "dst": "zzzzzc_art_sculpture_pipe_ventilation"
+  },
+  {
+   "model": "art_sculpture_x_bluevase",
+   "base": "art_sculpture_brain",
+   "full": true,
+   "guid": "0x5A5B0351",
+   "tanda": 2,
+   "dst": "zzzzzc_art_sculpture_x_bluevase"
+  },
+  {
+   "model": "bookshelf_x_artsy",
+   "base": "bookshelf_cheap",
+   "full": true,
+   "guid": "0x5A5B0361",
+   "tanda": 2,
+   "dst": "zzzzzc_bookshelf_x_artsy"
+  },
+  {
+   "model": "bookshelf_x_darkwood",
+   "base": "bookshelf_cheap",
+   "full": true,
+   "guid": "0x5A5B0371",
+   "tanda": 2,
+   "dst": "zzzzzc_bookshelf_x_darkwood"
+  },
+  {
+   "model": "electronics_stereo_c_boombox",
+   "base": "electronics_stereo_boombox2",
+   "full": true,
+   "guid": "0x5A5B0381",
+   "tanda": 2,
+   "dst": "zzzzzc_electronics_stereo_c_boombox"
+  },
+  {
+   "model": "electronics_stereo_m_jukebox",
+   "base": "electronics_stereo_boombox2",
+   "full": true,
+   "guid": "0x5A5B0391",
+   "tanda": 2,
+   "dst": "zzzzzc_electronics_stereo_m_jukebox"
+  },
+  {
+   "model": "lamp_garden_streetlamp_industrial",
+   "base": "lamp_floor_expensive",
+   "full": true,
+   "guid": "0x5A5B03A1",
+   "tanda": 2,
+   "dst": "zzzzzc_lamp_garden_streetlamp_industrial"
+  },
+  {
+   "model": "lamp_garden_torch_tiki",
+   "base": "lamp_floor_expensive",
+   "full": true,
+   "guid": "0x5A5B03B1",
+   "tanda": 2,
+   "dst": "zzzzzc_lamp_garden_torch_tiki"
+  },
+  {
+   "model": "lamp_table_x_gooseneck_widehead",
+   "base": "lamp_table_central_asian1",
+   "full": true,
+   "guid": "0x5A5B03C1",
+   "tanda": 2,
+   "dst": "zzzzzc_lamp_table_x_gooseneck_widehead"
+  },
+  {
+   "model": "plant_flower_daffodil",
+   "base": "plant_floor_lobby",
+   "full": true,
+   "guid": "0x5A5B03D1",
+   "tanda": 2,
+   "dst": "zzzzzc_plant_flower_daffodil"
+  },
+  {
+   "model": "plant_flower_nasturtium",
+   "base": "plant_floor_lobby",
+   "full": true,
+   "guid": "0x5A5B03E1",
+   "tanda": 2,
+   "dst": "zzzzzc_plant_flower_nasturtium"
+  },
+  {
+   "model": "plant_flower_thistle",
+   "base": "plant_floor_alien",
+   "full": true,
+   "guid": "0x5A5B03F1",
+   "tanda": 2,
+   "dst": "zzzzzc_plant_flower_thistle"
+  },
+  {
+   "model": "plant_flower_wild",
+   "base": "plant_floor_lobby",
+   "full": true,
+   "guid": "0x5A5B0401",
+   "tanda": 2,
+   "dst": "zzzzzc_plant_flower_wild"
+  },
+  {
+   "model": "plant_hedge_tropical",
+   "base": "scenery_tree_boxwood",
+   "full": true,
+   "guid": "0x5A5B0411",
+   "tanda": 2,
+   "dst": "zzzzzc_plant_hedge_tropical"
+  },
+  {
+   "model": "plant_shrub_beavertail",
+   "base": "scenery_tree_boxwood",
+   "full": true,
+   "guid": "0x5A5B0421",
+   "tanda": 2,
+   "dst": "zzzzzc_plant_shrub_beavertail"
+  },
+  {
+   "model": "plant_shrub_bird_of_paradise",
+   "base": "scenery_tree_boxwood",
+   "full": true,
+   "guid": "0x5A5B0431",
+   "tanda": 2,
+   "dst": "zzzzzc_plant_shrub_bird_of_paradise"
+  },
+  {
+   "model": "plant_shrub_skull",
+   "base": "scenery_tree_boxwood",
+   "full": true,
+   "guid": "0x5A5B0441",
+   "tanda": 2,
+   "dst": "zzzzzc_plant_shrub_skull"
+  },
+  {
+   "model": "plumbing_sink_c_kitchen",
+   "base": "plumbing_sink_counter_double_basin",
+   "full": true,
+   "guid": "0x5A5B0461",
+   "tanda": 2,
+   "dst": "zzzzzc_plumbing_sink_c_kitchen",
+   "hide": [
+    "Water"
+   ]
+  },
+  {
+   "model": "plumbing_sink_pedestal_classical",
+   "base": "plumbing_sink_floor_ornate",
+   "full": true,
+   "guid": "0x5A5B0471",
+   "tanda": 2,
+   "dst": "zzzzzc_plumbing_sink_pedestal_classical"
+  },
+  {
+   "model": "seating_chair_dining_c_cantilevered",
+   "base": "seating_chair_dining_saloon",
+   "full": true,
+   "guid": "0x5A5B0491",
+   "tanda": 2,
+   "dst": "zzzzzc_seating_chair_dining_c_cantilevered"
+  },
+  {
+   "model": "seating_chair_dining_metal",
+   "base": "seating_chair_dining_expensive",
+   "full": true,
+   "guid": "0x5A5B04A1",
+   "tanda": 2,
+   "dst": "zzzzzc_seating_chair_dining_metal"
+  },
+  {
+   "model": "seating_chair_dining_stool_lab",
+   "base": "seating_chair_dining_expensive",
+   "full": true,
+   "guid": "0x5A5B04B1",
+   "tanda": 2,
+   "dst": "zzzzzc_seating_chair_dining_stool_lab"
+  },
+  {
+   "model": "seating_chair_dining_stool_wood",
+   "base": "seating_chair_dining_expensive",
+   "full": true,
+   "guid": "0x5A5B04C1",
+   "tanda": 2,
+   "dst": "zzzzzc_seating_chair_dining_stool_wood"
+  },
+  {
+   "model": "seating_chair_dining_stump",
+   "base": "seating_chair_dining_expensive",
+   "full": true,
+   "guid": "0x5A5B04D1",
+   "tanda": 2,
+   "dst": "zzzzzc_seating_chair_dining_stump"
+  },
+  {
+   "model": "seating_chair_dining_x_classical",
+   "base": "seating_chair_dining_expensive",
+   "full": true,
+   "guid": "0x5A5B04E1",
+   "tanda": 2,
+   "dst": "zzzzzc_seating_chair_dining_x_classical"
+  },
+  {
+   "model": "seating_chair_dining_x_wood",
+   "base": "seating_chair_dining_saloon",
+   "full": true,
+   "guid": "0x5A5B04F1",
+   "tanda": 2,
+   "dst": "zzzzzc_seating_chair_dining_x_wood"
+  },
+  {
+   "model": "seating_chair_livingroom_egg_mouth",
+   "base": "seating_chair_comfy_egg",
+   "full": true,
+   "guid": "0x5A5B0501",
+   "tanda": 2,
+   "dst": "zzzzzc_seating_chair_livingroom_egg_mouth"
+  },
+  {
+   "model": "seating_chair_livingroom_m",
+   "base": "seating_chair_comfy_egg",
+   "full": true,
+   "guid": "0x5A5B0511",
+   "tanda": 2,
+   "dst": "zzzzzc_seating_chair_livingroom_m"
+  },
+  {
+   "model": "seating_chair_livingroom_vegas",
+   "base": "seating_chair_comfy_egg",
+   "full": true,
+   "guid": "0x5A5B0521",
+   "tanda": 2,
+   "dst": "zzzzzc_seating_chair_livingroom_vegas"
+  },
+  {
+   "model": "seating_chair_livingroom_x",
+   "base": "seating_chair_comfy_egg",
+   "full": true,
+   "guid": "0x5A5B0531",
+   "tanda": 2,
+   "dst": "zzzzzc_seating_chair_livingroom_x"
+  },
+  {
+   "model": "seating_chair_livingroom_x_leather",
+   "base": "seating_chair_comfy_egg",
+   "full": true,
+   "guid": "0x5A5B0541",
+   "tanda": 2,
+   "dst": "zzzzzc_seating_chair_livingroom_x_leather"
+  },
+  {
+   "model": "seating_chair_livingroom_x_wicker_throne",
+   "base": "seating_chair_comfy_egg",
+   "full": true,
+   "guid": "0x5A5B0551",
+   "tanda": 2,
+   "dst": "zzzzzc_seating_chair_livingroom_x_wicker_throne"
+  },
+  {
+   "model": "seating_chair_tornleather_brown",
+   "base": "seating_chair_comfy_egg",
+   "full": true,
+   "guid": "0x5A5B0561",
+   "tanda": 2,
+   "dst": "zzzzzc_seating_chair_tornleather_brown"
+  },
+  {
+   "model": "seating_chair_wood_outdoors_c",
+   "base": "seating_chair_dining_saloon",
+   "full": true,
+   "guid": "0x5A5B0571",
+   "tanda": 2,
+   "dst": "zzzzzc_seating_chair_wood_outdoors_c"
+  },
+  {
+   "model": "seating_sofa_couch_x_classical",
+   "base": "seating_sofa_expensive_3x1",
+   "full": true,
+   "guid": "0x5A5B0581",
+   "tanda": 2,
+   "dst": "zzzzzc_seating_sofa_couch_x_classical"
+  },
+  {
+   "model": "seating_sofa_loveseat_c",
+   "base": "seating_sofa_loveseat_groovy",
+   "full": true,
+   "guid": "0x5A5B0591",
+   "tanda": 2,
+   "dst": "zzzzzc_seating_sofa_loveseat_c"
+  },
+  {
+   "model": "seating_sofa_loveseat_c_gymbench",
+   "base": "seating_sofa_loveseat_groovy",
+   "full": true,
+   "guid": "0x5A5B05A1",
+   "tanda": 2,
+   "dst": "zzzzzc_seating_sofa_loveseat_c_gymbench"
+  },
+  {
+   "model": "seating_sofa_loveseat_c_woodbench",
+   "base": "seating_sofa_loveseat_groovy",
+   "full": true,
+   "guid": "0x5A5B05B1",
+   "tanda": 2,
+   "dst": "zzzzzc_seating_sofa_loveseat_c_woodbench"
+  },
+  {
+   "model": "seating_sofa_loveseat_m",
+   "base": "seating_sofa_loveseat_groovy",
+   "full": true,
+   "guid": "0x5A5B05C1",
+   "tanda": 2,
+   "dst": "zzzzzc_seating_sofa_loveseat_m"
+  },
+  {
+   "model": "seating_sofa_loveseat_x",
+   "base": "seating_sofa_loveseat_groovy",
+   "full": true,
+   "guid": "0x5A5B05D1",
+   "tanda": 2,
+   "dst": "zzzzzc_seating_sofa_loveseat_x"
+  },
+  {
+   "model": "table_dining_c_blue",
+   "base": "table_dining_cheap_red_2x2",
+   "full": true,
+   "guid": "0x5A5B05E1",
+   "tanda": 2,
+   "dst": "zzzzzc_table_dining_c_blue"
+  },
+  {
+   "model": "table_dining_c_camo",
+   "base": "table_dining_cheap_red_2x2",
+   "full": true,
+   "guid": "0x5A5B05F1",
+   "tanda": 2,
+   "dst": "zzzzzc_table_dining_c_camo"
+  },
+  {
+   "model": "table_dining_wood_burl",
+   "base": "table_dining_cheap_red_2x2",
+   "full": true,
+   "guid": "0x5A5B0601",
+   "tanda": 2,
+   "dst": "zzzzzc_table_dining_wood_burl"
+  },
+  {
+   "model": "table_end_c_display_white",
+   "base": "table_end_groovy_1x1",
+   "full": true,
+   "guid": "0x5A5B0611",
+   "tanda": 2,
+   "dst": "zzzzzc_table_end_c_display_white"
+  },
+  {
+   "model": "table_end_c_pine",
+   "base": "table_end_groovy_1x1",
+   "full": true,
+   "guid": "0x5A5B0621",
+   "tanda": 2,
+   "dst": "zzzzzc_table_end_c_pine"
+  },
+  {
+   "model": "table_end_m_kids",
+   "base": "table_end_groovy_1x1",
+   "full": true,
+   "guid": "0x5A5B0631",
+   "tanda": 2,
+   "dst": "zzzzzc_table_end_m_kids"
+  },
+  {
+   "model": "table_end_m_wood",
+   "base": "table_end_groovy_1x1",
+   "full": true,
+   "guid": "0x5A5B0641",
+   "tanda": 2,
+   "dst": "zzzzzc_table_end_m_wood"
+  },
+  {
+   "model": "table_end_supplycrate",
+   "base": "table_end_groovy_1x1",
+   "full": true,
+   "guid": "0x5A5B0651",
+   "tanda": 2,
+   "dst": "zzzzzc_table_end_supplycrate"
+  },
+  {
+   "model": "table_end_x_wood",
+   "base": "table_end_groovy_1x1",
+   "full": true,
+   "guid": "0x5A5B0661",
+   "tanda": 2,
+   "dst": "zzzzzc_table_end_x_wood"
+  },
+  {
+   "model": "toy_inventionbench_flamingo",
+   "base": "art_sculpture_brain",
+   "full": true,
+   "guid": "0x5A5B0671",
+   "tanda": 2,
+   "dst": "zzzzzc_toy_inventionbench_flamingo"
+  },
+  {
+   "model": "window_glass_brick",
+   "base": "window_4panemix",
+   "full": true,
+   "guid": "0x5A5B0681",
+   "tanda": 2,
+   "dst": "zzzzzc_window_glass_brick"
+  },
+  {
+   "model": "window_hothouse",
+   "base": "window_4panemix",
+   "full": true,
+   "guid": "0x5A5B0691",
+   "tanda": 2,
+   "dst": "zzzzzc_window_hothouse"
+  },
+  {
+   "model": "window_plateglass_full",
+   "base": "window_4panemix",
+   "full": true,
+   "guid": "0x5A5B06A1",
+   "tanda": 2,
+   "dst": "zzzzzc_window_plateglass_full"
+  },
+  {
+   "model": "window_plateglass_halfbar",
+   "base": "window_4panemix",
+   "full": true,
+   "guid": "0x5A5B06B1",
+   "tanda": 2,
+   "dst": "zzzzzc_window_plateglass_halfbar"
+  },
+  {
+   "model": "window_stainglass",
+   "base": "window_4panemix",
+   "full": true,
+   "guid": "0x5A5B06C1",
+   "tanda": 2,
+   "dst": "zzzzzc_window_stainglass"
+  },
+  {
+   "model": "window_vent_fan",
+   "base": "window_4panemix",
+   "full": true,
+   "guid": "0x5A5B06D1",
+   "tanda": 2,
+   "dst": "zzzzzc_window_vent_fan"
+  },
+  {
+   "model": "window_white_rectangle_small",
+   "base": "window_4panemix",
+   "full": true,
+   "guid": "0x5A5B06E1",
+   "tanda": 2,
+   "dst": "zzzzzc_window_white_rectangle_small"
+  },
+  {
+   "model": "window_wood_singlepane",
+   "base": "window_4panemix",
+   "full": true,
+   "guid": "0x5A5B06F1",
+   "tanda": 2,
+   "dst": "zzzzzc_window_wood_singlepane"
+  },
+  {
+   "model": "seating_chair_dining_c_computer",
+   "base": "seating_chair_dining_expensive",
+   "full": true,
+   "guid": "0x5A5B0701",
+   "tanda": 3,
+   "dst": "zzzzzd_seating_chair_dining_c_computer"
+  },
+  {
+   "model": "art_sculpture_grandfatherclock",
+   "base": "art_sculpture_birdbath",
+   "full": true,
+   "guid": "0x5A5B0711",
+   "tanda": 3,
+   "dst": "zzzzzd_art_sculpture_grandfatherclock",
+   "static": true
+  },
+  {
+   "model": "mirror_floor_m",
+   "base": "skill_charisma_mirror",
+   "full": true,
+   "guid": "0x5A5B0721",
+   "tanda": 3,
+   "dst": "zzzzzd_mirror_floor_m"
+  },
+  {
+   "model": "mirror_wall_m_woodframed",
+   "base": "skill_charisma_mirror",
+   "full": true,
+   "guid": "0x5A5B0731",
+   "tanda": 3,
+   "dst": "zzzzzd_mirror_wall_m_woodframed"
+  },
+  {
+   "model": "appliance_coffeemachine_espresso",
+   "base": "food_espresso_machine",
+   "full": true,
+   "guid": "0x5A5B0751",
+   "tanda": 3,
+   "dst": "zzzzzd_appliance_coffeemachine_espresso"
+  },
+  {
+   "model": "appliance_coffeemachine_regular",
+   "base": "food_espresso_machine",
+   "full": true,
+   "guid": "0x5A5B0761",
+   "tanda": 3,
+   "dst": "zzzzzd_appliance_coffeemachine_regular",
+   "static": true
+  },
+  {
+   "model": "appliance_stove_c_white",
+   "base": "stove_alien",
+   "full": true,
+   "guid": "0x5A5B0771",
+   "tanda": 3,
+   "dst": "zzzzzd_appliance_stove_c_white"
+  },
+  {
+   "model": "appliance_stove_microwave",
+   "base": "microwave_expensive",
+   "full": true,
+   "guid": "0x5A5B0781",
+   "tanda": 3,
+   "dst": "zzzzzd_appliance_stove_microwave",
+   "static": true
+  },
+  {
+   "model": "appliance_stove_x_steel",
+   "base": "stove_alien",
+   "full": true,
+   "guid": "0x5A5B0791",
+   "tanda": 3,
+   "dst": "zzzzzd_appliance_stove_x_steel"
+  },
+  {
+   "model": "trash_trashcan",
+   "base": "trashcan_interior_stainless",
+   "full": true,
+   "guid": "0x5A5B07A1",
+   "tanda": 3,
+   "dst": "zzzzzd_trash_trashcan",
+   "hide": [
+    [
+     "Trash"
+    ],
+    []
+   ]
+  },
+  {
+   "model": "trashcan_inside_barrel_toxic",
+   "base": "trashcan_interior_stainless",
+   "full": true,
+   "guid": "0x5A5B07B1",
+   "tanda": 3,
+   "dst": "zzzzzd_trashcan_inside_barrel_toxic",
+   "static": true,
+   "hide": [
+    [
+     "trashcan_inside_barrel_toxic_waste"
+    ],
+    []
+   ]
+  },
+  {
+   "model": "applicances_bug_zapper",
+   "base": "electronics_alarm_burglar",
+   "full": true,
+   "guid": "0x5A5B07C1",
+   "tanda": 3,
+   "dst": "zzzzzd_applicances_bug_zapper",
+   "hide": [
+    [
+     "BulbsOn"
+    ],
+    [
+     "BulbsOff"
+    ]
+   ]
+  },
+  {
+   "model": "electronics_alarm_smoke",
+   "base": "electronics_alarm_burglar",
+   "full": true,
+   "guid": "0x5A5B07D1",
+   "tanda": 3,
+   "dst": "zzzzzd_electronics_alarm_smoke"
+  },
+  {
+   "model": "electronics_gamecabinet",
+   "base": "electronics_arcade_01",
+   "full": true,
+   "guid": "0x5A5B07E1",
+   "tanda": 3,
+   "dst": "zzzzzd_electronics_gamecabinet"
+  },
+  {
+   "model": "electronics_vrhelmet",
+   "base": "electronics_game_console",
+   "full": true,
+   "guid": "0x5A5B07F1",
+   "tanda": 3,
+   "dst": "zzzzzd_electronics_vrhelmet"
+  },
+  {
+   "model": "music_microphone",
+   "base": "electronics_stereo_boombox2",
+   "full": true,
+   "guid": "0x5A5B0801",
+   "tanda": 3,
+   "dst": "zzzzzd_music_microphone"
+  },
+  {
+   "model": "plumbing_hotspring",
+   "base": "plumbing_hottub_antigrav",
+   "full": true,
+   "guid": "0x5A5B0811",
+   "tanda": 3,
+   "dst": "zzzzzd_plumbing_hotspring"
+  },
+  {
+   "model": "plumbing_toilet_x",
+   "base": "plumbing_toilet_alien",
+   "full": true,
+   "guid": "0x5A5B0821",
+   "tanda": 3,
+   "dst": "zzzzzd_plumbing_toilet_x",
+   "static": true,
+   "hide": [
+    "turds"
+   ]
+  },
+  {
+   "model": "art_easel",
+   "base": "skill_creative_easel",
+   "full": true,
+   "guid": "0x5A5B0831",
+   "tanda": 3,
+   "dst": "zzzzzd_art_easel"
+  },
+  {
+   "model": "lamp_floor_x_deco",
+   "base": "lamp_floor_expensive",
+   "full": true,
+   "guid": "0x5A5B0841",
+   "tanda": 3,
+   "dst": "zzzzzd_lamp_floor_x_deco",
+   "hide": [
+    [
+     "lightpart_on"
+    ],
+    [
+     "lightpart_off"
+    ]
+   ]
+  },
+  {
+   "model": "lamp_wall_bluedish",
+   "base": "lamp_wall_04",
+   "full": true,
+   "guid": "0x5A5B0851",
+   "tanda": 3,
+   "dst": "zzzzzd_lamp_wall_bluedish",
+   "hide": [
+    [
+     "Light_On"
+    ],
+    [
+     "light_Off"
+    ]
+   ]
+  },
+  {
+   "model": "lamp_wall_torch_arm",
+   "base": "lamp_wall_04",
+   "full": true,
+   "guid": "0x5A5B0861",
+   "tanda": 3,
+   "dst": "zzzzzd_lamp_wall_torch_arm"
+  },
+  {
+   "model": "plant_table_geranium",
+   "base": "art_plant_bird",
+   "full": true,
+   "guid": "0x5A5B0871",
+   "tanda": 3,
+   "dst": "zzzzzd_plant_table_geranium",
+   "hide": [
+    "Leaves_Dead",
+    "Leaves_Dying"
+   ]
+  },
+  {
+   "model": "plant_table_violet",
+   "base": "art_plant_bird",
+   "full": true,
+   "guid": "0x5A5B0881",
+   "tanda": 3,
+   "dst": "zzzzzd_plant_table_violet",
+   "hide": [
+    "Dead_State",
+    "Dying_State"
+   ]
+  },
+  {
+   "model": "art_painting_c_abstract_2panels",
+   "base": "art_wall_romantic_large",
+   "full": true,
+   "guid": "0x5A5B0891",
+   "tanda": 3,
+   "dst": "zzzzze_art_painting_c_abstract_2panels"
+  },
+  {
+   "model": "art_painting_club",
+   "base": "art_wall_romantic_large",
+   "full": true,
+   "guid": "0x5A5B08A1",
+   "tanda": 3,
+   "dst": "zzzzze_art_painting_club"
+  },
+  {
+   "model": "art_painting_m_gallery",
+   "base": "art_wall_romantic_large",
+   "full": true,
+   "guid": "0x5A5B08B1",
+   "tanda": 3,
+   "dst": "zzzzze_art_painting_m_gallery"
+  },
+  {
+   "model": "art_painting_poster_movie_classic",
+   "base": "art_wall_romantic_large",
+   "full": true,
+   "guid": "0x5A5B08C1",
+   "tanda": 3,
+   "dst": "zzzzze_art_painting_poster_movie_classic"
+  },
+  {
+   "model": "art_painting_psychedelic_large",
+   "base": "art_wall_romantic_large",
+   "full": true,
+   "guid": "0x5A5B08D1",
+   "tanda": 3,
+   "dst": "zzzzze_art_painting_psychedelic_large"
+  },
+  {
+   "model": "art_painting_x_atlantean_mosaic",
+   "base": "art_wall_romantic_large",
+   "full": true,
+   "guid": "0x5A5B08E1",
+   "tanda": 3,
+   "dst": "zzzzze_art_painting_x_atlantean_mosaic"
+  },
+  {
+   "model": "art_painting_x_tapestry",
+   "base": "art_wall_romantic_large",
+   "full": true,
+   "guid": "0x5A5B08F1",
+   "tanda": 3,
+   "dst": "zzzzze_art_painting_x_tapestry"
+  },
+  {
+   "model": "desk_c_metal_army",
+   "base": "table_desk_alien_2x1",
+   "full": true,
+   "guid": "0x5A5B0901",
+   "tanda": 3,
+   "dst": "zzzzze_desk_c_metal_army"
+  },
+  {
+   "model": "desk_c_wood_coarsegrain",
+   "base": "table_desk_alien_2x1",
+   "full": true,
+   "guid": "0x5A5B0911",
+   "tanda": 3,
+   "dst": "zzzzze_desk_c_wood_coarsegrain"
+  },
+  {
+   "model": "desk_m_wood_blonde",
+   "base": "table_desk_alien_2x1",
+   "full": true,
+   "guid": "0x5A5B0921",
+   "tanda": 3,
+   "dst": "zzzzze_desk_m_wood_blonde"
+  },
+  {
+   "model": "desk_x_designer",
+   "base": "table_desk_alien_2x1",
+   "full": true,
+   "guid": "0x5A5B0931",
+   "tanda": 3,
+   "dst": "zzzzze_desk_x_designer"
+  },
+  {
+   "model": "electronics_stereo_m_woodgrain",
+   "base": "electronics_stereo_expensive",
+   "full": true,
+   "guid": "0x5A5B0941",
+   "tanda": 3,
+   "dst": "zzzzze_electronics_stereo_m_woodgrain"
+  },
+  {
+   "model": "electronics_stereo_shagging",
+   "base": "electronics_stereo_expensive",
+   "full": true,
+   "guid": "0x5A5B0951",
+   "tanda": 3,
+   "dst": "zzzzze_electronics_stereo_shagging"
+  },
+  {
+   "model": "electronics_stereo_x_metal",
+   "base": "electronics_stereo_expensive",
+   "full": true,
+   "guid": "0x5A5B0961",
+   "tanda": 3,
+   "dst": "zzzzze_electronics_stereo_x_metal"
+  },
+  {
+   "model": "electronics_tv_c_blackandwhite",
+   "base": "electronics_tv_cheap_stand",
+   "full": true,
+   "states": [
+    0,
+    1,
+    2,
+    3,
+    8,
+    4
+   ],
+   "shader_swap": {
+    "tv_screen_search_monochrome": "tv_screen_search"
+   },
+   "guid": "0x5A5B0971",
+   "tanda": 3,
+   "dst": "zzzzze_electronics_tv_c_blackandwhite"
+  },
+  {
+   "model": "electronics_tv_m_color",
+   "base": "electronics_tv_cheap_stand",
+   "full": true,
+   "states": [
+    0,
+    1,
+    2,
+    3,
+    0,
+    4
+   ],
+   "guid": "0x5A5B0981",
+   "tanda": 3,
+   "dst": "zzzzze_electronics_tv_m_color"
+  },
+  {
+   "model": "plant_topiary_llama",
+   "base": "scenery_shrub_2x1",
+   "full": true,
+   "turn": 1,
+   "guid": "0x5A5B0991",
+   "tanda": 3,
+   "dst": "zzzzze_plant_topiary_llama"
+  },
+  {
+   "model": "rug_m_bearskin",
+   "base": "rug_heart_3x3",
+   "full": true,
+   "guid": "0x5A5B09A1",
+   "tanda": 3,
+   "dst": "zzzzze_rug_m_bearskin"
+  },
+  {
+   "model": "rug_x_shagging",
+   "base": "rug_heart_3x3",
+   "full": true,
+   "guid": "0x5A5B09B1",
+   "tanda": 3,
+   "dst": "zzzzze_rug_x_shagging"
+  },
+  {
+   "model": "seating_sofa_couch_camo",
+   "base": "seating_sofa_expensive_3x1",
+   "full": true,
+   "guid": "0x5A5B09C1",
+   "tanda": 3,
+   "dst": "zzzzze_seating_sofa_couch_camo"
+  },
+  {
+   "model": "seating_sofa_couch_m",
+   "base": "seating_sofa_expensive_3x1",
+   "full": true,
+   "guid": "0x5A5B09D1",
+   "tanda": 3,
+   "dst": "zzzzze_seating_sofa_couch_m"
+  },
+  {
+   "model": "seating_sofa_couch_x_artsy",
+   "base": "seating_sofa_expensive_3x1",
+   "full": true,
+   "guid": "0x5A5B09E1",
+   "tanda": 3,
+   "dst": "zzzzze_seating_sofa_couch_x_artsy"
+  },
+  {
+   "model": "table_dining_m_wood_outdoor",
+   "base": "table_modern_3x2",
+   "full": true,
+   "turn": 1,
+   "guid": "0x5A5B09F1",
+   "tanda": 3,
+   "dst": "zzzzze_table_dining_m_wood_outdoor"
+  },
+  {
+   "model": "table_dining_single_spool",
+   "base": "table_end_groovy_1x1",
+   "full": true,
+   "guid": "0x5A5B0A01",
+   "tanda": 3,
+   "dst": "zzzzze_table_dining_single_spool"
+  },
+  {
+   "model": "table_dining_steel_autopsy",
+   "base": "table_modern_3x2",
+   "full": true,
+   "turn": 1,
+   "guid": "0x5A5B0A11",
+   "tanda": 3,
+   "dst": "zzzzze_table_dining_steel_autopsy"
+  },
+  {
+   "model": "table_dining_x_classical",
+   "base": "table_modern_3x2",
+   "full": true,
+   "turn": 1,
+   "guid": "0x5A5B0A21",
+   "tanda": 3,
+   "dst": "zzzzze_table_dining_x_classical"
+  },
+  {
+   "model": "table_dining_x_wood",
+   "base": "table_modern_3x2",
+   "full": true,
+   "turn": 1,
+   "guid": "0x5A5B0A31",
+   "tanda": 3,
+   "dst": "zzzzze_table_dining_x_wood"
+  },
+  {
+   "model": "workbench_gag",
+   "base": "skill_mechanical_invention_bench",
+   "full": true,
+   "static": true,
+   "guid": "0x5A5B0A41",
+   "tanda": 3,
+   "dst": "zzzzze_workbench_gag"
+  }
+ ],
+ "tiles": {
+  "category": 1,
+  "floor_price": 10,
+  "catalog_only": true,
+  "skip_existing": "globals",
+  "tail": "0xFFFFFA01",
+  "floors_shader_template": "floor_wood_light",
+  "walls_shader_template": "walls_house_01"
+ }
+}

@@ -284,6 +284,12 @@ XPP_MemoryUnitType          = 0x2D8C40
 # convention: a register (eax ebx ecx edx esi edi ebp) or "stack" for the next stack slot, which the callee pops
 [abi]
 
+# Global Build/Buy permission; deliberately leave enable_free_items disabled.
+[[hook]]
+at = 0x0002BC19
+call = "EnableBuildBuy"
+after = true
+
 # Floor catalog table 0x3BF000 (72 entries) moved to 256 entries in system memory: src/game_pal/hooks.cpp
 [[hook]]
 at = 0x0026E77E
@@ -319,3 +325,920 @@ after = true
 at = 0x0004C4A8
 call = "FloorTableEdi"
 after = true
+
+# 28 lots instead of 16 (docs/estudio-urbz-mapas.md): the save manager's lot tables move to system
+# memory and the loops over the lots run to 28; src/game_pal/hooks.cpp, namespace lots28
+[[hook]]
+at = 0x000A5C93
+call = "Lots28LoadA5C93"
+on_true = 0x000A5C9A
+
+[[hook]]
+at = 0x000A5CA3
+call = "Lots28LoadA5CA3"
+on_true = 0x000A5CAA
+
+[[hook]]
+at = 0x000A5EDC
+call = "Lots28LoadA5EDC"
+on_true = 0x000A5EE3
+
+[[hook]]
+at = 0x000A637B
+call = "Lots28LoadA637B"
+on_true = 0x000A6382
+
+[[hook]]
+at = 0x000A649C
+call = "Lots28LoadA649C"
+on_true = 0x000A64A3
+
+[[hook]]
+at = 0x000A7E01
+call = "Lots28LoadA7E01"
+on_true = 0x000A7E08
+
+[[hook]]
+at = 0x000A8128
+call = "Lots28LoadA8128"
+on_true = 0x000A812F
+
+[[hook]]
+at = 0x000A57CD
+call = "Lots28FreeBase"
+after = true
+
+[[hook]]
+at = 0x000A57D7
+call = "Lots28FreeCount"
+after = true
+
+[[hook]]
+at = 0x000A5FC0
+call = "Lots28CreateBase"
+after = true
+
+[[hook]]
+at = 0x000A5FC6
+call = "Lots28CreateCount"
+after = true
+
+[[hook]]
+at = 0x000A6217
+call = "Lots28ClearBase"
+after = true
+
+[[hook]]
+at = 0x000A621D
+call = "Lots28ClearCount"
+after = true
+
+[[hook]]
+at = 0x000A8E43
+call = "Lots28DirtyBase"
+after = true
+
+[[hook]]
+at = 0x000A5F0A
+call = "Lots28CmpEax"
+after = true
+
+[[hook]]
+at = 0x000A84F0
+call = "Lots28CmpEax"
+after = true
+
+[[hook]]
+at = 0x000A984D
+call = "Lots28CmpEax"
+after = true
+
+[[hook]]
+at = 0x0006F05A
+call = "Lots28CmpEax"
+after = true
+
+[[hook]]
+at = 0x000A71B4
+call = "Lots28CmpEax"
+after = true
+
+[[hook]]
+at = 0x000A6C3F
+call = "Lots28CmpEax"
+after = true
+
+[[hook]]
+at = 0x000A654C
+call = "Lots28CmpEbx"
+after = true
+
+[[hook]]
+at = 0x000A2B15
+call = "Lots28CmpEbx"
+after = true
+
+[[hook]]
+at = 0x000A8777
+call = "Lots28CmpEdi"
+after = true
+
+[[hook]]
+at = 0x000A72B9
+call = "Lots28CmpEdi"
+after = true
+
+[[hook]]
+at = 0x0007AEE4
+call = "Lots28CmpEsi"
+after = true
+
+[[hook]]
+at = 0x000A8E88
+call = "Lots28CmpEsiPast"
+after = true
+
+[[hook]]
+at = 0x000A8E95
+call = "Lots28CmpEsp14"
+after = true
+
+# 28 lots, part 2 (lot 17 reachable): "house NN" keys for lots 17-28, the per-lot tables with no clamp
+# and the 1..16 range checks; src/game_pal/hooks.cpp (namespace housekeys, Lots28*)
+
+[[hook]]
+at = 0x0002EA7B
+call = "HouseKeyCmpEax"
+after = true
+
+[[hook]]
+at = 0x0002EA85
+call = "HouseKeyEdi"
+on_true = 0x0002EA8C
+
+[[hook]]
+at = 0x0004A1B4
+call = "HouseKeyCmpEax"
+after = true
+
+[[hook]]
+at = 0x0004A1C1
+call = "HouseKeyEdi"
+on_true = 0x0004A1C8
+
+[[hook]]
+at = 0x00152743
+call = "HouseKeyCmpEax"
+after = true
+
+[[hook]]
+at = 0x0015274D
+call = "HouseKeyEax"
+on_true = 0x00152754
+
+[[hook]]
+at = 0x00135098
+call = "HouseKeyCmpEax"
+after = true
+
+[[hook]]
+at = 0x001350A4
+call = "HouseKeyEdi"
+on_true = 0x001350AB
+
+[[hook]]
+at = 0x00146253
+call = "HouseKeyCmpEsi"
+after = true
+
+[[hook]]
+at = 0x0014625D
+call = "HouseKeyEdi"
+on_true = 0x00146264
+
+[[hook]]
+at = 0x00169598
+call = "HouseKeyCmpEax"
+after = true
+
+[[hook]]
+at = 0x001695A2
+call = "HouseKeyEdi"
+on_true = 0x001695A9
+
+[[hook]]
+at = 0x00132B50
+call = "HouseKeyCmpEax"
+after = true
+
+[[hook]]
+at = 0x00132B5A
+call = "HouseKeyEdi"
+on_true = 0x00132B61
+
+[[hook]]
+at = 0x00134F90
+call = "HouseKeyCmpEax"
+after = true
+
+[[hook]]
+at = 0x00134F9C
+call = "HouseKeyEdi"
+on_true = 0x00134FA3
+
+[[hook]]
+at = 0x00135363
+call = "HouseKeyCmpEax"
+after = true
+
+[[hook]]
+at = 0x0013536D
+call = "HouseKeyEdi"
+on_true = 0x00135374
+
+[[hook]]
+at = 0x0002F79D
+call = "Lots28ClampLot16"
+after = true
+
+[[hook]]
+at = 0x0007DC14
+call = "Lots28CamIntro"
+on_true = 0x0007DC1B
+
+[[hook]]
+at = 0x00040809
+call = "Lots28CmpEdi"
+after = true
+
+[[hook]]
+at = 0x0004083C
+call = "Lots28CmpEdi"
+after = true
+
+[[hook]]
+at = 0x00047287
+call = "Lots28CmpEdi"
+after = true
+
+# free-play lots 13..16 -> 13..28 (hooks.cpp, before Lots28CmpEbp)
+[[hook]]
+at = 0x00047F62
+call = "Lots28CmpEax"
+after = true
+
+[[hook]]
+at = 0x00092B88
+call = "Lots28CmpEbp"
+after = true
+
+[[hook]]
+at = 0x000A0F60
+call = "Lots28CmpEax"
+after = true
+
+# Urbz district (17-28) with a family of its own: the player's family travels there as on the story lots 1-12
+# (cmp eax, 0xD before sub_000A2400; hooks.cpp UrbzStoryLot, docs/estudio-urbz-mapas.md hito 4)
+[[hook]]
+at = 0x0007AA53
+call = "UrbzStoryLot"
+after = true
+
+[[hook]]
+at = 0x0007B90D
+call = "UrbzStoryLot"
+after = true
+
+# ... and its travellers are created there too (sub_000A1980 case 1, hooks.cpp UrbzTraveller)
+[[hook]]
+at = 0x000A1A57
+call = "UrbzTraveller"
+
+# >>> poolcheck: diagnostic for test 120, generated by tools/poolcheck_gen.py (--remove takes it out)
+
+[[hook]]
+at = 0x00014F7B
+call = "PoolCheck_00014F7B"
+
+[[hook]]
+at = 0x000167E9
+call = "PoolCheck_000167E9"
+
+[[hook]]
+at = 0x000176C2
+call = "PoolCheck_000176C2"
+
+[[hook]]
+at = 0x000268E2
+call = "PoolCheck_000268E2"
+
+[[hook]]
+at = 0x0004747D
+call = "PoolCheck_0004747D"
+
+[[hook]]
+at = 0x00047855
+call = "PoolCheck_00047855"
+
+[[hook]]
+at = 0x00047A4D
+call = "PoolCheck_00047A4D"
+
+[[hook]]
+at = 0x00047E2C
+call = "PoolCheck_00047E2C"
+
+[[hook]]
+at = 0x00048085
+call = "PoolCheck_00048085"
+
+[[hook]]
+at = 0x0004942B
+call = "PoolCheck_0004942B"
+
+[[hook]]
+at = 0x00049483
+call = "PoolCheck_00049483"
+
+[[hook]]
+at = 0x000495C5
+call = "PoolCheck_000495C5"
+
+[[hook]]
+at = 0x0004C1D0
+call = "PoolCheck_0004C1D0"
+
+[[hook]]
+at = 0x0004C754
+call = "PoolCheck_0004C754"
+
+[[hook]]
+at = 0x0004C8B1
+call = "PoolCheck_0004C8B1"
+
+[[hook]]
+at = 0x0004D02A
+call = "PoolCheck_0004D02A"
+
+[[hook]]
+at = 0x0006C902
+call = "PoolCheck_0006C902"
+
+[[hook]]
+at = 0x0006CA7B
+call = "PoolCheck_0006CA7B"
+
+[[hook]]
+at = 0x0006CB23
+call = "PoolCheck_0006CB23"
+
+[[hook]]
+at = 0x0006CCE0
+call = "PoolCheck_0006CCE0"
+
+[[hook]]
+at = 0x0006CDF6
+call = "PoolCheck_0006CDF6"
+
+[[hook]]
+at = 0x0006CE60
+call = "PoolCheck_0006CE60"
+
+[[hook]]
+at = 0x0006CFE2
+call = "PoolCheck_0006CFE2"
+
+[[hook]]
+at = 0x000780C9
+call = "PoolCheck_000780C9"
+
+[[hook]]
+at = 0x00078201
+call = "PoolCheck_00078201"
+
+[[hook]]
+at = 0x00082DA4
+call = "PoolCheck_00082DA4"
+
+[[hook]]
+at = 0x0008CE10
+call = "PoolCheck_0008CE10"
+
+[[hook]]
+at = 0x00092C01
+call = "PoolCheck_00092C01"
+
+[[hook]]
+at = 0x00094981
+call = "PoolCheck_00094981"
+
+[[hook]]
+at = 0x00094A09
+call = "PoolCheck_00094A09"
+
+[[hook]]
+at = 0x0009730E
+call = "PoolCheck_0009730E"
+
+[[hook]]
+at = 0x000A0527
+call = "PoolCheck_000A0527"
+
+[[hook]]
+at = 0x000A0579
+call = "PoolCheck_000A0579"
+
+[[hook]]
+at = 0x000A060C
+call = "PoolCheck_000A060C"
+
+[[hook]]
+at = 0x000A0973
+call = "PoolCheck_000A0973"
+
+[[hook]]
+at = 0x000A5745
+call = "PoolCheck_000A5745"
+
+[[hook]]
+at = 0x000A57A1
+call = "PoolCheck_000A57A1"
+
+[[hook]]
+at = 0x000A5810
+call = "PoolCheck_000A5810"
+
+[[hook]]
+at = 0x000AAD15
+call = "PoolCheck_000AAD15"
+
+[[hook]]
+at = 0x000AC035
+call = "PoolCheck_000AC035"
+
+[[hook]]
+at = 0x000AC091
+call = "PoolCheck_000AC091"
+
+[[hook]]
+at = 0x000B9A98
+call = "PoolCheck_000B9A98"
+
+[[hook]]
+at = 0x000BA369
+call = "PoolCheck_000BA369"
+
+[[hook]]
+at = 0x000BD1E4
+call = "PoolCheck_000BD1E4"
+
+[[hook]]
+at = 0x000BDC30
+call = "PoolCheck_000BDC30"
+
+[[hook]]
+at = 0x000BDD51
+call = "PoolCheck_000BDD51"
+
+[[hook]]
+at = 0x000BEF48
+call = "PoolCheck_000BEF48"
+
+[[hook]]
+at = 0x000BEFFC
+call = "PoolCheck_000BEFFC"
+
+[[hook]]
+at = 0x000BF3DF
+call = "PoolCheck_000BF3DF"
+
+[[hook]]
+at = 0x000D2A0C
+call = "PoolCheck_000D2A0C"
+
+[[hook]]
+at = 0x000D2E9B
+call = "PoolCheck_000D2E9B"
+
+[[hook]]
+at = 0x000D495A
+call = "PoolCheck_000D495A"
+
+[[hook]]
+at = 0x000D4A0F
+call = "PoolCheck_000D4A0F"
+
+[[hook]]
+at = 0x000D4B8A
+call = "PoolCheck_000D4B8A"
+
+[[hook]]
+at = 0x000D4CB9
+call = "PoolCheck_000D4CB9"
+
+[[hook]]
+at = 0x000D4FC9
+call = "PoolCheck_000D4FC9"
+
+[[hook]]
+at = 0x000D5129
+call = "PoolCheck_000D5129"
+
+[[hook]]
+at = 0x000EB9CB
+call = "PoolCheck_000EB9CB"
+
+[[hook]]
+at = 0x000EC183
+call = "PoolCheck_000EC183"
+
+[[hook]]
+at = 0x000EED9C
+call = "PoolCheck_000EED9C"
+
+[[hook]]
+at = 0x000EEE5D
+call = "PoolCheck_000EEE5D"
+
+[[hook]]
+at = 0x000EEF06
+call = "PoolCheck_000EEF06"
+
+[[hook]]
+at = 0x000EEFAF
+call = "PoolCheck_000EEFAF"
+
+[[hook]]
+at = 0x000EF052
+call = "PoolCheck_000EF052"
+
+[[hook]]
+at = 0x000F5756
+call = "PoolCheck_000F5756"
+
+[[hook]]
+at = 0x000FFA6E
+call = "PoolCheck_000FFA6E"
+
+[[hook]]
+at = 0x000FFB1D
+call = "PoolCheck_000FFB1D"
+
+[[hook]]
+at = 0x000FFBD2
+call = "PoolCheck_000FFBD2"
+
+[[hook]]
+at = 0x000FFC84
+call = "PoolCheck_000FFC84"
+
+[[hook]]
+at = 0x0010146E
+call = "PoolCheck_0010146E"
+
+[[hook]]
+at = 0x00101580
+call = "PoolCheck_00101580"
+
+[[hook]]
+at = 0x00101F90
+call = "PoolCheck_00101F90"
+
+[[hook]]
+at = 0x00102091
+call = "PoolCheck_00102091"
+
+[[hook]]
+at = 0x001093BE
+call = "PoolCheck_001093BE"
+
+[[hook]]
+at = 0x00109EA5
+call = "PoolCheck_00109EA5"
+
+[[hook]]
+at = 0x0011DB60
+call = "PoolCheck_0011DB60"
+
+[[hook]]
+at = 0x00129BED
+call = "PoolCheck_00129BED"
+
+[[hook]]
+at = 0x00129C73
+call = "PoolCheck_00129C73"
+
+[[hook]]
+at = 0x0012ED48
+call = "PoolCheck_0012ED48"
+
+[[hook]]
+at = 0x00145C74
+call = "PoolCheck_00145C74"
+
+[[hook]]
+at = 0x0014601B
+call = "PoolCheck_0014601B"
+
+[[hook]]
+at = 0x00150C75
+call = "PoolCheck_00150C75"
+
+[[hook]]
+at = 0x00150CDB
+call = "PoolCheck_00150CDB"
+
+[[hook]]
+at = 0x00157DA5
+call = "PoolCheck_00157DA5"
+
+[[hook]]
+at = 0x00166BF4
+call = "PoolCheck_00166BF4"
+
+[[hook]]
+at = 0x001670F1
+call = "PoolCheck_001670F1"
+
+[[hook]]
+at = 0x00167196
+call = "PoolCheck_00167196"
+
+[[hook]]
+at = 0x00179862
+call = "PoolCheck_00179862"
+
+[[hook]]
+at = 0x0017EE17
+call = "PoolCheck_0017EE17"
+
+[[hook]]
+at = 0x00180D8B
+call = "PoolCheck_00180D8B"
+
+[[hook]]
+at = 0x00180E16
+call = "PoolCheck_00180E16"
+
+[[hook]]
+at = 0x00180E80
+call = "PoolCheck_00180E80"
+
+[[hook]]
+at = 0x00181443
+call = "PoolCheck_00181443"
+
+[[hook]]
+at = 0x00181620
+call = "PoolCheck_00181620"
+
+[[hook]]
+at = 0x00181688
+call = "PoolCheck_00181688"
+
+[[hook]]
+at = 0x00181A81
+call = "PoolCheck_00181A81"
+
+[[hook]]
+at = 0x00181AEB
+call = "PoolCheck_00181AEB"
+
+[[hook]]
+at = 0x00181B66
+call = "PoolCheck_00181B66"
+
+[[hook]]
+at = 0x0019170C
+call = "PoolCheck_0019170C"
+
+[[hook]]
+at = 0x001AE540
+call = "PoolCheck_001AE540"
+
+[[hook]]
+at = 0x001AEC70
+call = "PoolCheck_001AEC70"
+
+[[hook]]
+at = 0x001AECD6
+call = "PoolCheck_001AECD6"
+
+[[hook]]
+at = 0x001B2616
+call = "PoolCheck_001B2616"
+
+[[hook]]
+at = 0x001B26C8
+call = "PoolCheck_001B26C8"
+
+[[hook]]
+at = 0x001B6217
+call = "PoolCheck_001B6217"
+
+[[hook]]
+at = 0x001B64B7
+call = "PoolCheck_001B64B7"
+
+[[hook]]
+at = 0x001B6C52
+call = "PoolCheck_001B6C52"
+
+[[hook]]
+at = 0x001B7A07
+call = "PoolCheck_001B7A07"
+
+[[hook]]
+at = 0x001B8115
+call = "PoolCheck_001B8115"
+
+[[hook]]
+at = 0x001BBCA9
+call = "PoolCheck_001BBCA9"
+
+[[hook]]
+at = 0x001BBF43
+call = "PoolCheck_001BBF43"
+
+[[hook]]
+at = 0x001C1001
+call = "PoolCheck_001C1001"
+
+[[hook]]
+at = 0x001C12EB
+call = "PoolCheck_001C12EB"
+
+[[hook]]
+at = 0x001C22AA
+call = "PoolCheck_001C22AA"
+
+[[hook]]
+at = 0x001C2521
+call = "PoolCheck_001C2521"
+
+[[hook]]
+at = 0x001C9D8C
+call = "PoolCheck_001C9D8C"
+
+[[hook]]
+at = 0x001D151B
+call = "PoolCheck_001D151B"
+
+[[hook]]
+at = 0x001D894F
+call = "PoolCheck_001D894F"
+
+[[hook]]
+at = 0x001D8A1D
+call = "PoolCheck_001D8A1D"
+
+[[hook]]
+at = 0x001D8A83
+call = "PoolCheck_001D8A83"
+
+[[hook]]
+at = 0x001D8BC4
+call = "PoolCheck_001D8BC4"
+
+[[hook]]
+at = 0x001D8D29
+call = "PoolCheck_001D8D29"
+
+[[hook]]
+at = 0x001DF75D
+call = "PoolCheck_001DF75D"
+
+[[hook]]
+at = 0x001DFC76
+call = "PoolCheck_001DFC76"
+
+[[hook]]
+at = 0x001DFEE2
+call = "PoolCheck_001DFEE2"
+
+[[hook]]
+at = 0x001DFFDC
+call = "PoolCheck_001DFFDC"
+
+[[hook]]
+at = 0x001E00FC
+call = "PoolCheck_001E00FC"
+
+[[hook]]
+at = 0x001E0207
+call = "PoolCheck_001E0207"
+
+[[hook]]
+at = 0x001E0331
+call = "PoolCheck_001E0331"
+
+[[hook]]
+at = 0x001E37FC
+call = "PoolCheck_001E37FC"
+
+[[hook]]
+at = 0x001E3D37
+call = "PoolCheck_001E3D37"
+
+[[hook]]
+at = 0x001EDC5B
+call = "PoolCheck_001EDC5B"
+
+[[hook]]
+at = 0x001F2446
+call = "PoolCheck_001F2446"
+
+[[hook]]
+at = 0x001F29A4
+call = "PoolCheck_001F29A4"
+
+[[hook]]
+at = 0x001F2EEE
+call = "PoolCheck_001F2EEE"
+
+[[hook]]
+at = 0x001F2F54
+call = "PoolCheck_001F2F54"
+
+[[hook]]
+at = 0x001F8F1D
+call = "PoolCheck_001F8F1D"
+
+[[hook]]
+at = 0x001F9113
+call = "PoolCheck_001F9113"
+
+[[hook]]
+at = 0x00206001
+call = "PoolCheck_00206001"
+
+[[hook]]
+at = 0x00208741
+call = "PoolCheck_00208741"
+
+[[hook]]
+at = 0x002143A3
+call = "PoolCheck_002143A3"
+
+[[hook]]
+at = 0x0021590D
+call = "PoolCheck_0021590D"
+
+[[hook]]
+at = 0x002175AD
+call = "PoolCheck_002175AD"
+
+[[hook]]
+at = 0x00218D74
+call = "PoolCheck_00218D74"
+
+[[hook]]
+at = 0x0021B547
+call = "PoolCheck_0021B547"
+
+[[hook]]
+at = 0x0021B7E2
+call = "PoolCheck_0021B7E2"
+# <<< poolcheck
+
+# objmtrace (SIMS2_OBJMTRACE=1): log the stream helper calls while a lot's ObjM is read
+# (src/game_pal/hooks.cpp, namespace objmtrace; docs/estudio-urbz-mapas.md, hito 3 paso 2)
+[[hook]]
+at = 0x000BCEFD
+call = "ObjmTraceOn"
+
+[[hook]]
+at = 0x000BCF02
+call = "ObjmTraceOff"
+
+[[hook]]
+at = 0x000EA620
+call = "ObjmTraceBytes"
+
+[[hook]]
+at = 0x000EA6E0
+call = "ObjmTraceShorts"
+
+[[hook]]
+at = 0x000EA7D0
+call = "ObjmTraceInts"
+
+[[hook]]
+at = 0x000EA990
+call = "ObjmTraceEA990"
+
+[[hook]]
+at = 0x000EA450
+call = "ObjmTraceField"
+
+# wallcut: a wall object without a drawable (ported Urbz doors) skips its wall cut instead of writing
+# to null+0xC (src/game_pal/hooks.cpp, namespace wallcut; docs/estudio-urbz-mapas.md, hito 3 paso 2)
+[[hook]]
+at = 0x00034537
+call = "WallCutNullEsi"
+on_true = 0x000347A5
+
+[[hook]]
+at = 0x00034776
+call = "WallCutNullEbp"
+on_true = 0x000347A5

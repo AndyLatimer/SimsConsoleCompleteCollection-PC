@@ -11,7 +11,7 @@ The Sims 2 (v1). Layout, as reverse-engineered from the PAL/USA discs:
              to 0x1000, most archives pack them tight)
     dir      [u32 count] then per entry:
              [u32 hash][u32 offset][u32 size][name cstr][u64 FILETIME]
-             - hash is crc32(name.upper()) for nearly every entry, and the
+             - hash is name_hash(name) for nearly every entry, and the
                directory is sorted by it (the engine looks records up by
                hash, so new entries must be inserted in hash order)
              - audiostr.arc and movies.arc put the directory at the front
@@ -46,8 +46,17 @@ class ArcError(Exception):
     pass
 
 
+_NOT_WORD = re.compile(r"[^A-Z0-9_]")
+
+
 def name_hash(name):
-    return zlib.crc32(name.upper().encode("latin1")) & 0xFFFFFFFF
+    """The engine's name hash: crc32 of the name in upper case with every character other than
+    A-Z, 0-9 and _ as _ ('hydronomic_kitchen_sink-01' is HYDRONOMIC_KITCHEN_SINK_01). It fits
+    24171 of the 24261 named records of models/shaders/textures/animatio/characte/datasets/
+    edithtre/quickdat in the PAL disc; the other 90 are UI images whose names start with digits.
+    Plain crc32(name.upper()) gave a model's shader the wrong hash when its name had a '-', and
+    the game crashed loading that model (log 105)."""
+    return zlib.crc32(_NOT_WORD.sub("_", name.upper()).encode("latin1")) & 0xFFFFFFFF
 
 
 class Entry:

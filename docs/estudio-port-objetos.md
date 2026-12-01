@@ -278,8 +278,60 @@ la misma disposición de casillas (`sub_index` = campo u16 11 del OBJD, igual en
   shaders. Fuera: pachinko (un shader de Urbz con 3 texturas, que la conversión no admite),
   plantas de encimera y mesa (Sims 2 no tiene base), farola automática y puerta de ascensor
   (sin nombre de catálogo), fuentes, muro de grafiti, jacuzzi 3×3, cafeteras.
-- Pendiente: teles de 1 casilla (Sims 2 no tiene base), cafeteras, fuentes, plantas de
-  encimera, pachinko (shaders de 3 texturas).
+- **Tanda 6 (build31, 21-nov, sin probar aún):** 36 objetos, GUID 0x5A5A0CF1…, nombres
+  `zzzz_` (van detrás de todos los `zzz_`: con `zzz_` caerían entre los ya portados y les
+  cambiarían el índice, que las partidas guardan). Encimeras (9, base `counter_cheap1`:
+  misma altura de 1,0; Sims 2 no tiene esquinas y sus 3 estados son limpia/sucia/sucia, así
+  que todos llevan la pieza recta de Urbz; las piezas `<modelo>_sink_base`/`_sink_countertop`
+  van como `extra_models`, porque el fregadero de encimera las busca por nombre; fuera
+  `counter_commercial`, cuyo modelo ya existe en Sims 2 con ese nombre). Armarios y cómodas
+  (9, `transition_cas_dresser_groovy`, 2 casillas; estados `[1, 0, 1, 2]`: Sims 2
+  open/closed/opening/closing, Urbz closed/open/close). Alfombras (5: 2×1 y 4×2 sobre
+  `rug_modern_2x2`, la 2×3 sobre `rug_heart_3x3`). Cafeteras `espresso_deco`/`_foundry`
+  (`food_espresso_machine`, estáticas), nevera y cocina retro (como las de la tanda 5),
+  palmera (`plant_floor_cactus`) y decorado de 1 casilla sobre `art_sculpture_japanese`
+  (cono, respiraderos, parquímetro, 3 columnas, buzón). Opciones nuevas del manifiesto:
+  `states` y `extra_models` (`art_full`). Fuera: lavaplatos tradicional y procesador (mismo
+  nombre de modelo que en Sims 2), barbacoa de salchichas (3 casillas), boca de incendios
+  (modelo descentrado), expendedora de periódicos (sin icono), helecho de mesa.
+- **Tanda 7 (build33, 21-nov, sin probar aún):** 19 objetos, GUID 0x5A5A0F31…0x5A5A1071,
+  nombres `zzzzz_` (detrás de los `zzzz_` de la tanda 6). Las casillas se comparan con el
+  campo u16 11 (`sub_index`) de cada ObjDefinition; el OBJD sigue el orden de campos de Los
+  Sims 1 (FreeSO `OBJD.cs`) desplazado 2 palabras (la versión ocupa 2).
+  - Fuentes `plumbing_fountain_dh` y `_grinding` sobre `plumbing_fountain_love`: las tres son
+    4×4 (17 ObjDefinition) y dibujan desde la casilla 0. La de Sims 2 tiene un solo estado
+    (`water`, siempre encendida); las de Urbz, 6 (off/on × none/first/second). `SUFFIX_SUBST`
+    nuevo: `water` → `on_none`. Precio 550 (el de la base; en Urbz valen 50 porque son de
+    solar comunitario). La `_grinding` no tiene nombre en Urbz: el manifiesto le da uno.
+    Llevan 17 GUID cada una, así que van separadas 0x20.
+  - Teles `electronics_tv_milkcrate` y `electronics_tv_biker_1x3` sobre
+    `electronics_tv_cheap_stand`. **Las teles de Sims 2 ocupan 1 casilla** (`0 ffff 0*`: 3
+    ObjDefinition en la casilla 0; lo de "3 casillas" de antes era la cuenta de ObjDefinition).
+    `cheap_stand` tiene la palabra 5 como Urbz (0 apagada, 1 encendida). Estados: Sims 2 tiene
+    6 (0–5) y Urbz 5, así que `states` `[0,1,2,3,4,1]`. La pantalla usa `tv_screen_search`, un
+    shader que tienen los dos juegos.
+  - Cabina de inodoro `plumbing_stall_cozmo` sobre `plumbing_toilet_stall` (misma disposición y
+    los 4 estados con los mismos sufijos), 400 §. Puerta de ascensor `door_elevator_ornate` sobre
+    `door_plain` (5 estados iguales) y farola `lamp_auto_01` sobre `lamp_floor_modern` (off/on):
+    las dos sin nombre en Urbz, que el manifiesto les da. Ventana `window_chainfence` sobre
+    `window_4panemix`: el modelo y los shaders ya estaban en Sims 2 con ese nombre (se usan
+    los suyos), pero no había objeto de catálogo.
+  - Plantas de encimera (6) y helecho de mesa sobre `art_plant_wild` ("Florero victoriano").
+    Son articuladas (hasta 17 huesos) y su estado `alive` posa los huesos; la base no tiene
+    animación. **Cambio en `art_full`:** si el estado de la base no tiene animación y el de Urbz
+    sí, se usa la de Urbz (sin ella las piezas quedarían en el origen). Ningún objeto anterior
+    del manifiesto cae en este caso (comprobado antes del cambio), así que no cambia nada de lo
+    ya portado. Categoría "Plantar" de Urbz PAL corregida a "Planta". **Sin comprobar** que la
+    base se pueda poner sobre encimeras y mesas: en el OBJD no hay un campo que lo distinga
+    claramente (el `SlotID`, campo 20, vale 0x81 en las lámparas de mesa y 0x80 en las de pie,
+    pero 0 en los floreros). Lo decide la conducta clonada de la base.
+  - Decorado de 1 casilla sobre `art_sculpture_japanese`: antena, tendedero, tablones (sin nombre
+    en Urbz) y arco de neón.
+  - Fuera: tapa de alcantarilla (sin icono, como la expendedora de periódicos), contenedores
+    (2 casillas en x; la única base decorativa de 2 casillas, `scenery_shrub_2x1`, va en y),
+    altavoces, diana, buffet y aparatos de habilidad (otras disposiciones de casillas).
+- Pendiente: pachinko (shaders de 3 texturas), contenedores (girar el modelo 90° sobre
+  `scenery_shrub_2x1`), lavaplatos tradicional y procesador (renombrar el modelo).
 
 ### Suelos y paredes (build17, 18-nov, sin probar aún)
 
@@ -436,11 +488,13 @@ cortado o sin partes.
 **Estado del pelo, barbas y gafas (18-nov, aparcado para pasar a la ropa).** El usuario lo da
 por "pasable": la mayoría se ven, se puede cambiar el color, pero muchos tienen todavía
 problemas de texturas. Hay que darle una vuelta antes de la versión final. Pendiente:
-- Los 17 peinados con varias texturas y u repetida (sobre todo sombreros con pelo: `wool_beret`,
-  `baseball_cap`, `biker_kaiserhelmet`, `skater_trucker_hat`, `generic_beanie`...) siguen con
-  la textura principal en el shader de pelo y el resto en shaders animados de un fotograma, que
-  se ven mal. Opciones: repetir la textura dentro de su franja partiendo los triángulos, o
-  aplanar la u repetida.
+- (21-nov, build31) Ya todos los peinados van por el atlas del shader de pelo con 6 colores. Los
+  de **una sola textura** (62) dejan las UV como están y la textura entera: el shader de pelo
+  repite igual que el de Urbz. Antes, los 24 con la u repetida de 2 a 6 veces la tenían
+  apretada en franjas de copias, y los 6 de más de 6 (`af_hh_celebrity_medium_sidetwists`,
+  `generic_hair_wavy`, `punk_streaky_bangs`, `wiseguy_jersey_poof`, `am_hh_biker_flaming`,
+  `musician_cap_canvas`) iban por el camino viejo con un solo color. Los de 2 o 3 texturas (36)
+  siguen en franjas de copias; 18 repiten de 2 a 4 veces y pierden resolución. Sin probar en el juego.
 - Calidad de textura: todo pasa a P8 128x128 (lo que pide el CAS); las de Urbz eran DXT de 256
   y pierden detalle. El alfa: se conserva solo en shaders `*_alpha`; en el resto es máscara
   de brillo y se quita, pero puede haber peinados de tarjetas que necesiten recorte.
@@ -539,6 +593,80 @@ el cuerpo, hay 9 colores en las que tienen `_tint`, la reubicación de UV es exa
   pruebas); comparar el color de cada vértice con la textura y UV originales de Urbz frente a la
   textura y UV convertidas (así se comprobó que la reubicación es exacta); el volcado de RAM del
   invitado junto a `CrashDumps/*.dmp.guest`.
+
+### Ropa por proyección (build30, 20-nov): sustituye a todo lo anterior de la ropa
+
+Cambio de método: **la malla de Urbz ya no entra en el juego**. Cada parte de arriba o de abajo
+reutiliza modelos de Maxis (mismo esqueleto y pose) y lleva texturas nuevas: la prenda de Urbz
+pintada sobre la disposición UV de esos modelos (`tools/clothbake.py`, llamado desde
+`CasPorter._baked`). Así la prenda deforma, se parte en torso y mangas y compone la piel del Sim
+exactamente como la ropa de Maxis.
+
+- **Proyección**: por cada texel del modelo de Maxis (rasterizado en su UV: punto 3D y normal) se
+  lanza un rayo por la normal, de 5 cm dentro a 12 cm fuera, contra la malla de Urbz; gana el
+  triángulo **más exterior** que mira hacia el mismo lado (capas: chaqueta sobre camisa), y se
+  muestrea su textura (bilineal) en el punto exacto del impacto. Piel de Urbz o sin impacto →
+  transparente (el CAS pone la piel del Sim). Candidatos: árbol kd (scipy) de puntos cada 4 mm
+  sobre los triángulos de Urbz, consultado cada 6 mm a lo largo del rayo. Probar solo los vecinos
+  más cercanos (primer intento) dejaba agujeros en solapas y escotes; recortar con UV fuera del
+  triángulo dejaba bordes oscuros en los dobladillos.
+- **Mallas de las tiras**: los modelos de ropa no tienen índices; cada lote es una tira de
+  triángulos (comprobado: longitudes de arista iguales que como lista, cuentas impares).
+- **Bases** (`casport.BAKE`): hombre `am_ti_tighttee` + `am_ts_tighttee` + `am_sl_tighttee_ln`,
+  `am_lb_jeans_long`; mujer `af_ti_baseball_long` + `af_ts_baseball` + `af_sl_baseball_ln`,
+  `af_lb_tightbootcutpants_ln`, y para faldas `af_lb_tubeskirt_sr` (hueco 2) /
+  `af_lb_tubeskirt_ln` (hueco 1), como las de Maxis. Faldas elegidas a ojo (`casport.SKIRTS`): la
+  detección geométrica no distinguía minifaldas de pantalones con tiro bajo.
+- `ti` y `ts` comparten disposición UV (distancia 3D mediana 1-2 mm en los texels comunes) y la
+  lista de colores 0; las mangas usan la lista 2. Se omiten manga remangada y corta (0, como en
+  los disfraces de Maxis): una camiseta de manga corta sale bien sobre la manga larga porque el
+  antebrazo queda transparente.
+- Texturas: torso y piernas 256x256 P8 (6 niveles) + `_game` 128; mangas 256x128 (5) + `_game`
+  128x64, igual que las de Maxis. Alfa binario; colores sangrados 2 texels en la zona sin uso.
+  9 variantes en las prendas con `_tint`.
+- Lo que se pierde: lo que sale del cuerpo (faldones de abrigo bajo la cintura, capas,
+  medallones grandes), porque la malla es la ceñida de Maxis, como su propia ropa.
+- Comprobación fuera del juego: hojas de comparación (original de Urbz frente a la proyección,
+  renderizador ortográfico en numpy) para unas 70 prendas; scripts en el directorio temporal de
+  la sesión, no en el repo.
+- Build30: arriba 67 f / 53 m (como build29: misma lista y orden); abajo 70 f / 65 m (antes 66 /
+  58: entran las que se quedaban fuera por u repetida). Ojo: los Sims guardan la parte de abajo
+  por posición, así que un Sim con una parte de abajo de Urbz posterior a las nuevas puede
+  salir con otra.
+- Instalado en `assets/DATA` desde `out/build30-full` (build30 + parche del taxi).
+- Pendiente: probarlo en el juego. Los zapatos siguen con el método viejo.
+
+**Opinión del usuario sobre build31 (21-nov, en el CAS del armario):** mejor que antes, pero
+(1) borrosa, (2) plana, como pintada (sin cuellos, solapas, bolsillos ni faldones), (3) sin
+brillo ni relieve y (4) puntos o rayas de piel. Datos medidos:
+- El CAS compone a 512 (cuartos de piel `am_ul/ur/ll/lr_<tono>` de 256, `_game` 128): el torso
+  de 256 llega entero. En el mundo se usa `_game` (128); Urbz también usa 128 en 132 de sus
+  texturas `_game` de ropa (256 en 41).
+- Densidad de la proyección: en el torso, de mediana entre 1,07 y 1,56 texeles de Urbz por cada
+  texel de Maxis (p90 de 1,9 a 2,2); en mangas, de 0,5 a 1. La textura de Urbz, de 256 para
+  toda la prenda, limita la nitidez.
+- **Brillo:** las listas impares del catálogo son reflejos. Arriba: 1 torso, 3 manga larga.
+  Abajo: `2*ranura+1`. Maxis las usa con texturas `<x>_rfl` (P8 256 de 6 niveles + `_game`;
+  el alfa es la cantidad de reflejo y el color, magenta 244,0,243, no se usa). En Urbz, 35 partes
+  de arriba y 35 de abajo tienen un shader con mapa `reflection_*` (cuero, vinilo), y el alfa de
+  su textura es la máscara de brillo.
+
+**Build32 (21-nov):** en `clothbake.py`:
+- `bleed_source` extiende 4 texeles los bordes de las islas UV de la textura de Urbz. La muestra
+  bilineal ya no coge el fondo, y desaparecen los puntos claros de las costuras.
+- `_close_gaps` rellena por cierre morfológico (2 texeles) los huecos sin rayo dentro de la tela.
+- `_sharpen` aplica una máscara de enfoque de 0,6 solo sobre la tela opaca.
+- La proyección se calcula una sola vez por destino.
+
+En `casport.py`, cada prenda con algún shader de reflejo lleva `uzc_<m>_<parte>_rfl` (alfa de
+Urbz × `RFL_GAIN` 0,6) en su lista de reflejo (si algún texel llega a `RFL_MIN`).
+
+**Usuario, 21-nov: build32 "muchísimo mejor"; se podría pulir algo más, pero no merece la pena.**
+El volumen queda como idea opcional, no pendiente: Maxis tiene capa media (`tm`, camisas sueltas), capa exterior (`to`,
+americanas abiertas `_op`, chaquetones cerrados `_cl`), cuellos y capuchas (`cl`) y muchas
+mangas y pantalones distintos. Hay que estudiar cómo combina el CAS las capas (`+0x0C` media y
+`+0x10` exterior). Después, elegir para cada prenda de Urbz la malla de Maxis más parecida
+(distancia entre superficies) y proyectar sobre ella.
 
 ## Objetos portados (manifiesto `tools/ports/urbz.json`)
 

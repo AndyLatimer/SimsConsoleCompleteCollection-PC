@@ -227,6 +227,8 @@ creación de personas desde `NBRS`.
 **Funciona** (logs 092–096): taxi → 15 o 16, tu Sim llega, hay teléfono, se construye, se guarda,
 se vuelve a cargar (la partida empieza en el 16) y se viaja ida y vuelta sin perder nada.
 Partida del usuario después de guardar en el 16: copia en `out/save-tests/backup-20261122-lot16/`.
+**21-nov: vuelve a ser la partida activa** (la de Manuel, sha1 `97203f9b…`, verificada). La de la
+prueba de partida nueva (una chica, sin Manuel) quedó aparte en `out/save-tests/live-aside-20261121-chica/`.
 La original de antes de todo: `out/save-tests/backup-20261120/`.
 
 Pendiente, por orden:
@@ -243,7 +245,11 @@ Pendiente, por orden:
    solar jugable (registro de 0x10F bytes; solo rellena los huecos 17–26). El solar de ciudad es el
    13 (“entre bloques de apartamentos y edificios de oficinas”), con familia y casa. El usuario
    prefiere dejar el 15 (colinas) y el 16 (valle con rocas) como están. Los nombres del taxi ya
-   salen en castellano (dirección de `HouseData` campo 0).
+   salen en castellano (dirección de `HouseData` campo 0). **El 15 se llama "Mi casa"** (petición
+   del usuario, 22-nov): `HOUSE_NAMES` en `tools/ports/taxi_lot14.py`, solo en castellano y en una
+   línea, como los destinos de la historia. El taxi saca ahora también `quickdat.arc` (`urbzui`, una
+   ranura de texto nueva). Sin comprobar: es la dirección de la casa, así que lo más probable es que
+   el modo libre también llame "Mi casa" a la casa 3.
 3. **Limpieza hecha (20-nov):** fuera `EnableDevFlags` (hook y `[[hook]]` en `0x2BC19`, recomp
    regenerado), `ProbeForceLot`, la sonda de `sub_0007A360` y el desbloqueo forzado del 16 en
    `sub_00094040` (ya solo registra). `levellog` y `travellog` solo con `SIMS2_LEVELLOG=1` /

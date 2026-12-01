@@ -52,6 +52,7 @@ import arc
 import modl
 import simsobjects as so
 import txfl
+import numpy as np
 from PIL import Image
 
 PREFIX = "uzc_"
@@ -100,31 +101,37 @@ U_LAYOUT = {"upper_body": (28, 16)}
 # Tops (Sims 2 inner layer, +0x08, 68 bytes): [ti torso, long sleeve, icon,
 # 9 lists (ti colours, 0, long sleeve colours, 0, rolled, 0, short, 0, one
 # byte 1 per colour), flags, unlock f32, ts torso, rolled sleeve, short
-# sleeve]. A Urbz top is one mesh with its arms: it goes in as ti and ts with
-# no sleeves (Maxis's tank tops have none either), on a Maxis torso shader.
-# Tops and lower bodies keep Maxis's own lattices (they follow the Sim's body
-# shape) and the Urbz vertices are renumbered to them: Urbz waist (Midriff
-# 25) goes to the torso (20), thighs and shins (30..45) to the legs (25).
-BODY_PARTS = {
-    "upper_body": {"template": {0: "af_ti_camisolelong", 1: "am_ti_tank_roundneck"},
-                   "lattices": {0: ("af_ti_baseball_long", "af_sl_baseball_ln"),
-                                1: ("am_ti_tighttee", "am_sl_tighttee_ln")}},
-    "lower_body": {"template": {0: "am_lb_hawaiianshort", 1: "am_lb_hawaiianshort"},
-                   "lattices": {0: ("af_lb_armycargos_ln",), 1: ("am_lb_hawaiianshort_lod",)}},
+# sleeve]; ts shares ti's UV layout and colour list. Lower bodies (60 bytes):
+# [4 models by style slot, icon, 8 lists (slot i colours at 2i), 0, flags];
+# Maxis puts short skirts in slot 2 and long ones in slot 1.
+# Tops and lower bodies are baked (clothbake.py): the item reuses these Maxis
+# models and gets new textures, the Urbz part painted onto their UV layouts
+# (texture sizes as Maxis's: torso/legs 256x256, sleeves 256x128).
+BAKE = {
+    "upper_body": {1: {"ti": "am_ti_tighttee", "ts": "am_ts_tighttee", "sl": "am_sl_tighttee_ln"},
+                   0: {"ti": "af_ti_baseball_long", "ts": "af_ts_baseball", "sl": "af_sl_baseball_ln"}},
+    "lower_body": {1: {"pants": "am_lb_jeans_long"},
+                   0: {"pants": "af_lb_tightbootcutpants_ln", "skirt_sr": "af_lb_tubeskirt_sr",
+                       "skirt_ln": "af_lb_tubeskirt_ln"}},
 }
-BODY_IDS = {25: 20, 30: 25, 35: 25, 40: 25, 45: 25}
-VALID_IDS = {0, 5, 10, 15, 20, 25}
-ARM_X = 0.17
-# Maxis's sleeves deform up to |x| 0.71 (hands rigid); Urbz leaves some arm skin rigid (0)
-ARM_RIGID_X = 0.71
-WAIST_Z = 0.87
+BAKE_SIZE = {"ti": (256, 256, 6), "sl": (256, 128, 5), "pants": (256, 256, 6),
+             "skirt_sr": (256, 256, 6), "skirt_ln": (256, 256, 6)}
+RFL_GAIN = 0.6     # Urbz shine mask (texture alpha under a reflection_* map) -> Maxis _rfl alpha
+RFL_MIN = 8        # a part gets reflection lists only if some texel reaches this alpha
+RFL_RGB = (244, 0, 243)   # Maxis _rfl colour (only the alpha is used)
+LOWER_SLOT = {"pants": 0, "skirt_ln": 1, "skirt_sr": 2}
+# Urbz skirts (by eye; the rest are pants or shorts): baked on Maxis's tube skirt
+SKIRTS = {
+    "skirt_sr": {"af_lb_skirt_mini", "af_lb_miniskirt_apron_stripe_tights", "af_lb_gangster_very_short_skirt",
+                 "af_lb_neon_skirt_tube_socks", "af_lb_roxie", "af_lb_musician_gogo", "af_lb_punk_tu_tu",
+                 "af_lb_wiseguy_leather_mini", "af_lb_musician_skirt_short_shinguards"},
+    "skirt_ln": {"af_lb_hipster_retro_forties", "af_lb_celebrity_skirt_long_sidesplit",
+                 "af_lb_celebrity_skirt_long_sidesplit_sparkle", "af_lb_celebrity_skirt_sideslits",
+                 "af_lb_hipster_skirt_hvy", "af_lb_celebrity_skirt_hvy", "af_lb_wiseguy_skirt_hvy"},
+}
 # Urbz _tint shaders: 9 colours (ARGB) at +64 that tint a grey texture: the
 # part's colour choices in Urbz's CAS
 TINT_AT, TINTS = 64, 9
-# the transparent strip on the right of a top's texture, where the skin
-# prims point: the CAS composites the Sim's skin under the clothes texture
-# (Maxis's torso textures are transparent where skin shows)
-SKIN_STRIP = 1 / 16
 # copies of a texture side by side in its strip, for u that tiles
 MAX_REPEAT = 6
 
@@ -259,84 +266,6 @@ def vertex_offsets(body, ns=4):
                 elif op == 6:
                     break
     return out
-
-
-def colour_offsets(body, ns=4):
-    """Offsets of every vertex colour (4 bytes) of a model body. Byte 0 picks
-    the vertex's lattice: the number in the lattice name / 2 (Sims 2: head_10
-    5, r_Arm_20 10, l_arm_30 15, torso_40 20, legs_50 25; Urbz: base_10 5,
-    RArm_20 10, LArm_30 15, Bust_40 20, Midriff_50 25, RThigh_60 30,
-    LThigh_70 35, RShin_80 40, LShin_90 45)."""
-    out = []
-    r = modl._R(body)
-    s, e = lattice_span(body)
-    r.p = e
-    for per in (80, 96):
-        for _ in range(r.u32()):
-            if r.u32() == 0:
-                r.skip(64)
-                r.u32()
-                r.skip(r.u32() * per)
-    r.skip(r.u32() * 28)
-    r.u8()
-    r.f32()
-    for _ in range(r.u32()):
-        r.u32()
-        for _ in range(r.u32()):
-            fl = r.u32()
-            r.u32()
-            r.skip(r.u32())
-            r.u32()
-            w = False
-            while True:
-                op = r.u8()
-                if op == 0:
-                    nv = r.u32()
-                    r.skip(nv * (8 if fl & 0x10 else 16))
-                    if fl & 2:
-                        r.skip(nv * (4 if fl & 0x40 else 2) * (2 if fl & 0x10 else 4))
-                    if fl & 4:
-                        out += [r.p + 4 * i for i in range(nv)]
-                        r.skip(nv * 4)
-                    if fl & 8:
-                        r.skip(nv * ns)
-                    if w:
-                        r.skip(nv * 4)
-                    if fl & 0x20:
-                        n = r.u32()
-                        r.u8()
-                        r.skip(2 * n)
-                elif op == 1:
-                    r.skip(3)
-                elif op in (2, 4):
-                    w = True
-                elif op in (3, 5):
-                    w = False
-                elif op == 6:
-                    break
-    return out
-
-
-def remap_lattice_ids(body, ids, cat=None):
-    """Renumber vertex lattice ids (colour byte 0). Ids Sims 2 has no
-    lattice for (Urbz arm skin carries 128) are set by position like
-    Maxis's parts: arms |x| > ARM_X (left +x 15, right 10), else torso 20;
-    lower bodies: torso above WAIST_Z, legs below."""
-    body = bytearray(body)
-    cols = colour_offsets(bytes(body))
-    pos = vertex_offsets(bytes(body))
-    for a in cols:
-        body[a] = ids.get(body[a], body[a])
-    if cat and len(pos) == len(cols):
-        for pa, ca in zip(pos, cols):
-            x, y, z = struct.unpack_from("<3f", body, pa)
-            if body[ca] in VALID_IDS and not (cat == "upper_body" and body[ca] == 0 and ARM_X < abs(x) < ARM_RIGID_X):
-                continue
-            if cat == "upper_body":
-                body[ca] = 15 if x > ARM_X else 10 if x < -ARM_X else 20
-            else:
-                body[ca] = 20 if z > WAIST_Z else 25
-    return bytes(body)
 
 
 class HeadFit:
@@ -572,11 +501,11 @@ class CasPorter:
         if mh in self.s2_models or h(e.name + "_lod") in self.s2_models:
             return None
         ver, mname, body = modl.urbz_split(P.um.payload(e))
+        if cat in BAKE:
+            return self._baked(cat, mname, sex, body)
         body = modl.urbz_to_s2(body)
         if cat in FIT_CATEGORIES:
             body = self._fit_to_face(body, sex)
-        if cat in BODY_PARTS:
-            return self._body_part(cat, mname, sex, body)
         if cat in LATTICE_FROM:
             lo, hi = vertex_bounds(body)
             lo = [v - LATTICE_MARGIN for v in lo]
@@ -756,10 +685,17 @@ class CasPorter:
         when a prim's u spans more than one texture width (it tiles)."""
         weight, tints = self._part_keys(body, layout)
         keys = sorted(weight, key=weight.get, reverse=True)
-        r = self._strips(body, layout, keys, 1.0)
-        if r is None:
-            return None
-        plan, prims = r
+        if len(keys) == 1:
+            # one texture: the hair shader wraps like Urbz's, so the UVs stay
+            # as they are and the texture keeps its whole width (strips of
+            # copies squeezed a u range of 3 into a third of the 128 pixels;
+            # past MAX_REPEAT the hair fell back to one colour)
+            plan, prims = {keys[0]: (0.0, 1.0, 0, 1)}, []
+        else:
+            r = self._strips(body, layout, keys, 1.0)
+            if r is None:
+                return None
+            plan, prims = r
         size, levels = CAS_TEXTURE["hair"]
         atlas = self._strip_image(keys, plan, 256 * max(1, len(keys)), 256,
                                   {k: c[0] for k, c in tints.items()})
@@ -787,66 +723,97 @@ class CasPorter:
             self.entries.append(("Models", nm, modl.s2_record("MODL", nm, body)))
         return mname, names
 
-    def _body_lattices(self, cat, sex):
-        key = ("bodylat", cat, sex)
+    def _bake_target(self, name, size):
+        key = ("baketarget", name)
         if key not in self.shaders_done:
+            import clothbake
             g = self.P.g["models.arc"]
-            parts = []
-            for src in BODY_PARTS[cat]["lattices"][sex]:
-                b = modl.s2_split(g.payload(g.find(src)))[2]
-                a, e = lattice_span(b)
-                parts.append(b[a:e])
-            n = sum(struct.unpack_from("<I", x, 0)[0] for x in parts)
-            self.shaders_done[key] = struct.pack("<I", n) + b"".join(x[4:] for x in parts)
+            body = modl.s2_split(g.payload(g.find(name)))[2]
+            W, H, _ = BAKE_SIZE[size]
+            self.shaders_done[key] = clothbake.Target(clothbake.read_mesh(body, modl.S2_VERSION), W, H)
         return self.shaders_done[key]
 
-    def _body_part(self, cat, mname, sex, body):
-        """A Urbz top (one mesh with arms) as a Sims 2 inner-layer torso:
-        lattices named like Maxis's torso + sleeves, rigid and covering; every
-        prim on a Maxis torso shader; the cloth textures in vertical strips
-        of one 256x256 texture with a transparent strip on the right for the
-        skin prims (the CAS composites the Sim's skin there). Returns
-        (model name, [texture]) or False (cloth u tiles, no strip layout)."""
-        body = remap_lattice_ids(replace_lattices(body, self._body_lattices(cat, sex)), BODY_IDS, cat)
-        body = bytearray(body)
-        layout = prim_layout(bytes(body), modl.S2_VERSION)
-        weight, tints = self._part_keys(body, layout)
-        if not weight:
+    def _baked(self, cat, mname, sex, urbz_body):
+        """A Urbz top or lower body painted onto Maxis models (clothbake).
+        Returns (mname, {'models': {slot field: model}, 'lists': {slot field:
+        [texture names]}}) or False (no cloth texture)."""
+        import clothbake
+        try:
+            src = clothbake.Source(clothbake.read_mesh(urbz_body, modl.URBZ_VERSION), self._part_key)
+        except ValueError:
             return False
-        keys = sorted(weight, key=weight.get, reverse=True)
-        r = self._strips(body, layout, keys, 1 - SKIN_STRIP)
-        if r is None:
+        if not src.keys:
             return False
-        plan, prims = r
-        size, levels = CAS_TEXTURE[cat]
-        names = []
+        tints = {}
+        for p in clothbake.read_mesh(urbz_body, modl.URBZ_VERSION):
+            k = self._part_key(p["shader"])
+            if k and k[1] == "tint" and k not in tints:
+                tb = self._urbz_shader_body(p["shader"])[1]
+                tints[k] = [struct.unpack_from("<I", tb, TINT_AT + 4 * i)[0] for i in range(TINTS)]
+        from objport import hash_refs
+        refl = set()
+        for p in clothbake.read_mesh(urbz_body, modl.URBZ_VERSION):
+            k = self._part_key(p["shader"])
+            if k and k[1] != "alpha" and k not in refl:
+                tb = self._urbz_shader_body(p["shader"])[1]
+                if any(self.P.U.tx[th].name.lower().startswith("reflection")
+                       for _, th in hash_refs(tb, self.P.U.tx)):
+                    refl.add(k)
+        base = {k[0]: self._texture_image(k[0], k[1] == "alpha") for k in src.keys}
+        cov = {}
+        for i, k in enumerate(src.keys):
+            W0, H0 = base[k[0]].size
+            cov[k] = clothbake.coverage(src, i, W0, H0)
+        images = []
         for j in range(TINTS if tints else 1):
-            atlas = self._strip_image(keys, plan, 1024, 256, {k: c[j] for k, c in tints.items()})
-            nm0 = f"{PREFIX}{mname}" + (f"_c{j}" if tints else "")
-            for nm, s_, lv in ((nm0, size, levels), (nm0 + "_game", size // 2, levels - 1)):
-                self.entries.append(("Textures", nm, modl.s2_record(
-                    "TXFL", nm, txfl.encode_p8(atlas, s_, s_, lv, binary_alpha=True))))
-            names.append(nm0)
-        tex = names[0]
-        shader = PREFIX + mname + "_cloth"
-        self.P._from_template(BODY_PARTS[cat]["template"][sex], shader, tex, self.entries)
-        cloth = {so_ for so_, *_ in prims}
-        skin_u = 1 - SKIN_STRIP / 2
-        for fl, so_, uvs in layout:
-            struct.pack_into("<I", body, so_, h(shader))
-            if so_ in cloth or not fl & 2 or fl & 0x10:
-                continue
-            step = 16 if fl & 0x40 else 8
-            for at, c in uvs:
-                for i in range(c):
-                    for o in ((0, 8) if fl & 0x40 else (0,)):
-                        struct.pack_into("<ff", body, at + i * step + o, skin_u, 0.5)
-        self._remap(body, plan, prims)
-        body = bytes(body)
-        modl.parse(body, modl.S2_VERSION)
-        for nm in (mname, mname + "_lod"):
-            self.entries.append(("Models", nm, modl.s2_record("MODL", nm, body)))
-        return mname, names
+            imgs = {}
+            for k in src.keys:
+                im = base[k[0]]
+                if k in tints:
+                    im = txfl.tint(im, tints[k][j])
+                imgs[k] = clothbake.bleed_source(np.asarray(im.convert("RGBA"), np.float32) / 255, cov[k])
+            images.append(imgs)
+        # reflection masks: Maxis's _rfl textures carry the amount in alpha
+        shine = {}
+        for k in src.keys:
+            W0, H0 = base[k[0]].size
+            m = np.zeros((H0, W0, 4), np.float32)
+            m[..., :3] = np.array(RFL_RGB, np.float32) / 255
+            if k in refl:
+                a = np.asarray(self._texture_image(k[0], True).convert("RGBA"), np.float32)[..., 3] / 255
+                m[..., 3] = a * RFL_GAIN
+            shine[k] = clothbake.bleed_source(m, cov[k])
+        opaque = {k for k in src.keys if k[1] != "alpha"}
+        models = BAKE[cat][sex]
+        if cat == "upper_body":
+            parts = [("ti", models["ti"]), ("sl", models["sl"])]
+        else:
+            kind = next((s for s, names in SKIRTS.items() if mname in names), "pants")
+            parts = [(kind, models[kind])]
+        lists, rfls = {}, {}
+        for size, model in parts:
+            W, H, levels = BAKE_SIZE[size]
+            outs = clothbake.bake(src, self._bake_target(model, size), images, opaque)
+            names = []
+            for j, arr in enumerate(outs):
+                img = Image.fromarray(arr, "RGBA")
+                nm0 = f"{PREFIX}{mname}_{size}" + (f"_c{j}" if len(outs) > 1 else "")
+                for nm, w, hgt, lv in ((nm0, W, H, levels), (nm0 + "_game", W // 2, H // 2, levels - 1)):
+                    self.entries.append(("Textures", nm, modl.s2_record(
+                        "TXFL", nm, txfl.encode_p8(img, w, hgt, lv, binary_alpha=True))))
+                names.append(nm0)
+            lists[size] = (model, names)
+            rfls[size] = None
+            if refl:
+                arr, = clothbake.bake(src, self._bake_target(model, size), [shine], set(), binary=False)
+                if arr[..., 3].max() >= RFL_MIN:
+                    img = Image.fromarray(arr, "RGBA")
+                    nm0 = f"{PREFIX}{mname}_{size}_rfl"
+                    for nm, w, hgt, lv in ((nm0, W, H, levels), (nm0 + "_game", W // 2, H // 2, levels - 1)):
+                        self.entries.append(("Textures", nm, modl.s2_record(
+                            "TXFL", nm, txfl.encode_p8(img, w, hgt, lv))))
+                    rfls[size] = nm0
+        return mname, {"cat": cat, "parts": lists, "rfl": rfls, "ts": models.get("ts")}
 
     def _scalp(self, body, so_, uvs, fl, sex):
         struct.pack_into("<I", body, so_, h(FACE[sex]))
@@ -896,30 +863,38 @@ class CasPorter:
         mh = h(mname)
         L = self._list
         if cat == "upper_body":
-            n = len(tex)
-            zs = [L([0] * n) for _ in range(7)]
-            w = [mh, 0, icon, L([h(x) for x in tex])] + zs + [self.C.add_array(b"" * n, 1),
-                                                             0xFAFAFA00, 0, mh, 0, 0]
+            ti, ti_tex = tex["parts"]["ti"]
+            sl, sl_tex = tex["parts"]["sl"]
+            n = len(ti_tex)
+            z = L([0] * n)
+            rf = {k: (L([h(v)] * n) if v else z) for k, v in tex.get("rfl", {}).items()}
+            lists = [L([h(x) for x in ti_tex]), rf.get("ti", z), L([h(x) for x in sl_tex]), rf.get("sl", z),
+                     z, z, z, z,
+                     self.C.add_array(b"" * n, 1)]
+            w = [h(ti), h(sl), icon] + lists + [0xFAFAFA00, 0, h(tex["ts"]), 0, 0]
             return struct.pack("<17I", *w), [12 + 4 * i for i in range(9)]
+        if cat == "lower_body":
+            (kind, (model, names)), = tex["parts"].items()
+            slot = LOWER_SLOT[kind]
+            z = L([0] * len(names))
+            lists = [z] * 8
+            lists[2 * slot] = L([h(x) for x in names])
+            if tex.get("rfl", {}).get(kind):
+                lists[2 * slot + 1] = L([h(tex["rfl"][kind])] * len(names))
+            models = [0, 0, 0, 0]
+            models[slot] = h(model)
+            w = models + [icon] + lists + [0, 0xFAFAFA00]
+            return struct.pack("<15I", *w), [20 + 4 * i for i in range(8)]
         if cat == "hair":
             hs = [h(x) for x in tex] if isinstance(tex, list) else [h(tex) if tex else 0] * HAIR_COLOURS
             w = [mh, mh, 0, 0, 0, icon, L(hs), L([0] * len(hs)), 0xFAFAFA00, 0]
             return struct.pack("<10I", *w), [24, 28]
-        if cat == "lower_body" and isinstance(tex, list):
-            n = len(tex)
-            lists = [L([h(x) for x in tex])] + [L([0] * n) for _ in range(7)]
-            w = [mh, 0, 0, 0, icon] + lists + [0, 0xFAFAFA00]
-            return struct.pack("<15I", *w), [20 + 4 * i for i in range(8)]
         if isinstance(tex, list):
             tex = tex[0]
         t = [h(tex) if tex else 0]
         z = [0]
         if cat == "hair":
             return struct.pack("<10I", *w), [24, 28]
-        if cat == "lower_body":
-            lists = [L(t)] + [L(z) for _ in range(7)]
-            w = [mh, 0, 0, 0, icon] + lists + [0, 0xFAFAFA00]
-            return struct.pack("<15I", *w), [20 + 4 * i for i in range(8)]
         if cat == "shoes":
             w = [mh, 0, icon, L(t), L(z), 0, 0xFAFAFA00]
             return struct.pack("<7I", *w), [12, 16]

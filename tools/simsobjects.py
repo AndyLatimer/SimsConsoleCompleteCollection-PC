@@ -25,6 +25,7 @@ consistent. Standard library only. Never commit extracted game bytes.
 from __future__ import annotations
 
 import argparse
+import re
 import struct
 import sys
 import zlib
@@ -40,7 +41,8 @@ class DBError(Exception):
 
 
 def name_hash(name):
-    return zlib.crc32(name.upper().encode("latin1")) & 0xFFFFFFFF
+    """The engine's name hash (see arc.name_hash: non-word characters count as _)."""
+    return zlib.crc32(re.sub(r"[^A-Z0-9_]", "_", name.upper()).encode("latin1")) & 0xFFFFFFFF
 
 
 def decode_fixups(blob):

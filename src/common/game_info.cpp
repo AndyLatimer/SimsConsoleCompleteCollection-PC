@@ -11,6 +11,13 @@ extern uint32_t g_enabled;  // src/common/button_glyphs.cpp
 void Install();
 }  // namespace glyphs
 
+// the console's development options (src/game_pal/hooks.cpp, sub_00043B70). dev_menu: the main
+// menu's "Development Menu" (X button); debug_gnome: god mode, every player cheat and the debug
+// interactions of the cheat gnome zz_move_a__tron
+namespace devopts {
+bool g_dev_menu = false, g_debug_gnome = false;
+}  // namespace devopts
+
 namespace {
 
 // Spanish (Spain) unless the settings file names a language. The Europe disc carries the official
@@ -48,8 +55,11 @@ const app::GameInfo app::kGame = {
     .missing = L"Put the game in the assets folder: its disc image (.iso), or default.xbe with its DATA and movies folders beside it.",
     .images = {{"default.xbe", "Sims2"}}, // each recompiled xbe and its exe, for title launches
     // game settings kept in the settings file. button_glyphs: 1 PlayStation button icons, 0 the
-    // title's Xbox ones (src/common/button_glyphs.cpp)
-    .options = {{"button_glyphs", nullptr, &glyphs::g_enabled}},
+    // title's Xbox ones (src/common/button_glyphs.cpp); dev_menu and debug_gnome: the console's
+    // development options, read once at boot (namespace devopts above)
+    .options = {{"button_glyphs", nullptr, &glyphs::g_enabled},
+                {"dev_menu", &devopts::g_dev_menu, nullptr},
+                {"debug_gnome", &devopts::g_debug_gnome, nullptr}},
     .load = &LoadSettings,                // reads more from the settings file's toml::table
     .save = nullptr,                      // writes more into it
     .init = &InitSettings,                // after the settings load, before the window and boot

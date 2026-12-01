@@ -64,10 +64,11 @@ class _R:
 
 def _prim(r, normal_size, out):
     flags = r.u32()
+    shader_at = r.p
     shader = r.u32()
     r.skip(r.u32())
     r.u32()
-    prim = {"flags": flags, "shader": shader, "batches": []}
+    prim = {"flags": flags, "shader": shader, "shader_at": shader_at, "batches": []}
     weights = False
     while True:
         op = r.u8()
@@ -102,7 +103,8 @@ def _prim(r, normal_size, out):
 
 def parse(body, version):
     """Structure of a model body. Returns a dict with 'prims' (flags,
-    shader hash, vertex counts), 'normals' [(offset, count)], 'end'."""
+    shader hash and its offset 'shader_at', vertex counts), 'normals'
+    [(offset, count)], 'end'."""
     normal_size = 4 if version >= 0x3A else 3
     tail = 4 if version >= 0x39 else 8
     r = _R(body)
